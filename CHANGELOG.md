@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.29](https://github.com/vegito-app/docker/compare/v0.0.28...v0.0.29) (2026-11-28)
+
+
+### Bug Fixes
+
+* **docker:** ajouter des variables d'environnement pour le mode d'affichage et les capacités du pilote NVIDIA ([942eb06](https://github.com/vegito-app/docker/commit/942eb0681b03128eae318a660d3e43b6073f58cc))
+
 ### [0.0.28](https://github.com/vegito-app/docker/compare/v0.0.27...v0.0.28) (2026-11-28)
 
 
