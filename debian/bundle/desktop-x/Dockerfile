@@ -198,8 +198,11 @@ ARG default_apk_path=/apk/app.apk
 ENV VEGITO_DOCKER_DEBIAN_DESKTOP_X_DEBUG_APK_PATH=${default_apk_path}
 
 # Enable AVD on start by default
-ENV VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE=auto
 ENV VEGITO_CONTAINER_DISPLAY_START=true
+
+ENV VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE=auto
+ENV NVIDIA_DRIVER_CAPABILITIES=all
+ENV NVIDIA_VISIBLE_DEVICES=all
 
 ENTRYPOINT ["tini", "--", "desktop-x-entrypoint.sh"]
 CMD ["desktop-x-start.sh"]
