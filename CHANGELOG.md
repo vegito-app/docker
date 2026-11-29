@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.30](https://github.com/vegito-app/docker/compare/v0.0.29...v0.0.30) (2026-11-29)
+
+
+### Bug Fixes
+
+* **docker:** corriger l'affichage du mode d'affichage dans le script de démarrage ([0cf64be](https://github.com/vegito-app/docker/commit/0cf64bee3c30f78526f0988325aec6bde138c948))
+
 ### [0.0.29](https://github.com/vegito-app/docker/compare/v0.0.28...v0.0.29) (2026-11-28)
 
 
