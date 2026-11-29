@@ -29,7 +29,7 @@ if [ "$DISPLAY_MODE" = "auto" ]; then
 fi
 
 export VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE="$DISPLAY_MODE"
-echo "🖥️ Display mode: $DISPLAY
+echo "🖥️ Display mode: $DISPLAY_MODE"
 
 case "${VEGITO_DOCKER_DEBIAN_DESKTOP_X_DISPLAY_MODE}" in
     "host")
