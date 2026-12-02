@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.31](https://github.com/vegito-app/docker/compare/v0.0.30...v0.0.31) (2026-12-02)
+
+
+### Bug Fixes
+
+* **docker:** corriger la syntaxe de la variable dans la fonction kill_jobs ([735577b](https://github.com/vegito-app/docker/commit/735577bcd92e745467cce7e3c8729d32b17518a6))
+
 ### [0.0.30](https://github.com/vegito-app/docker/compare/v0.0.29...v0.0.30) (2026-11-29)
 
 
