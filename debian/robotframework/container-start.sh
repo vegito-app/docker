@@ -6,7 +6,7 @@ trap "echo Exited with code $?." EXIT
 
 kill_jobs() {
     echo "Killing background jobs"
-    for pid in "$${bg_pids[@]}"; do
+    for pid in "${bg_pids[@]}"; do
         kill "$$pid"
         wait "$$pid" 2>/dev/null
     done

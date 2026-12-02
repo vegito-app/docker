@@ -8,8 +8,8 @@ rm -f /tmp/.xdisplay-ready
 
 export DISPLAY="${DISPLAY:-:1}"
 
-rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
-rm -f "/tmp/.X$${DISPLAY#*:}-lock"
+rm -f "/tmp/.X11-unix/X${DISPLAY#*:}"
+rm -f "/tmp/.X${DISPLAY#*:}-lock"
 
 echo "🧼 Cleaning stale Desktop-X runtime state... Done"
 
