@@ -140,6 +140,8 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
     apt-get -o Acquire::Retries=3 update && apt-get install -y chromium ; \
     fi
 
+ENV CHROME_LOG_FILE=/tmp/chrome_debug.log
+
 # 👤 Rename non root user
 RUN usermod -l ${non_root_user} ${USER} \
     && groupmod -n ${non_root_user} ${USER} \
