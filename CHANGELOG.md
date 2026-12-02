@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.32](https://github.com/vegito-app/docker/compare/v0.0.31...v0.0.32) (2026-12-02)
+
+
+### Bug Fixes
+
+* **docker:** ajouter des paquets supplémentaires pour les dépendances et nettoyer le Dockerfile ([b5e2ab6](https://github.com/vegito-app/docker/commit/b5e2ab62cd6746d02bcaf0d8c27c62761b6cb609))
+* **docker:** améliorer le script d'installation du pilote NVIDIA avec des vérifications et une configuration de dépôt ([72a2934](https://github.com/vegito-app/docker/commit/72a293417b1fe4669ec38ec128b597e99e0b8163))
+
 ### [0.0.31](https://github.com/vegito-app/docker/compare/v0.0.30...v0.0.31) (2026-12-02)
 
 
