@@ -36,9 +36,11 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
     net-tools \
     netcat-openbsd \
     pkg-config \
+    pciutils \
     procps \
     rsync \
     socat \
+    strace \
     sudo \
     tini \
     tmux \

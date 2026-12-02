@@ -33,7 +33,7 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
     xinit \
     xorg \
     xvfb \
-    xwayland 
+    xwayland
 
 # File manager for Openbox desktop
 RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
@@ -63,11 +63,14 @@ RUN  --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt
     apt-get -o Acquire::Retries=3 update && apt-get install -y \
     nvtop \
     mesa-utils \
+    mesa-utils-extra \
     libgl1-mesa-dri \
     libglx-mesa0 \
     libglvnd0 \
     libglx0 \
-    libegl1
+    libegl1 \
+    vulkan-tools
+
 # Do not install the following packages, as they are not compatible with the current version of the NVIDIA driver
 # Those packages are injected into the container by the nvidia-container-runtime
 # xserver-xorg-video-nvidia \
