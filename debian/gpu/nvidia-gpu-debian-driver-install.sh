@@ -2,88 +2,149 @@
 
 set -euo pipefail
 
+KEYRING="/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg"
+APT_SOURCE="/etc/apt/sources.list.d/nvidia-container-toolkit.list"
+NVIDIA_REPOSITORY="https://nvidia.github.io/libnvidia-container"
+
+RESTART_DOCKER="${RESTART_DOCKER:-false}"
+
 log() {
-  echo -e "\n=== $1 ==="
+    printf '\n=== %s ===\n' "$*"
 }
 
 fail() {
-  echo "❌ $1"
-  exit 1
+    printf '❌ %s\n' "$*" >&2
+    exit 1
 }
 
-# --- [0] Check GPU ---
-log "[0/6] Checking NVIDIA GPU"
-if ! lspci | grep -i nvidia > /dev/null; then
-  fail "No NVIDIA GPU detected"
-fi
+# --- [1] Validate host ---
 
-# --- [1] Check Debian ---
-log "[1/6] Checking OS"
+log "[1/7] Checking host"
+
 source /etc/os-release
-if [[ "$ID" != "debian" || "$VERSION_CODENAME" != "bookworm" ]]; then
-  fail "Expected Debian Bookworm, got: $PRETTY_NAME"
+
+[[ "${ID}" == "debian" ]] ||
+    fail "Expected Debian, got ${PRETTY_NAME}"
+
+command -v docker >/dev/null ||
+    fail "Docker is not installed"
+
+command -v nvidia-smi >/dev/null ||
+    fail "NVIDIA driver is not installed"
+
+nvidia-smi ||
+    fail "NVIDIA driver is not operational"
+
+# --- [2] Backup configuration ---
+
+log "[2/7] Backing up configuration"
+
+BACKUP="/var/backups/nvidia-container-toolkit/$(date +%Y%m%d-%H%M%S)"
+
+sudo mkdir -p "$BACKUP"
+
+for path in \
+    /etc/docker/daemon.json \
+    /etc/nvidia-container-runtime \
+    /etc/cdi \
+    "$APT_SOURCE"
+do
+    if [[ -e "$path" ]]; then
+        sudo cp -a "$path" "$BACKUP/"
+    fi
+done
+
+# --- [3] Configure repository ---
+
+log "[3/7] Configuring NVIDIA APT repository"
+
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg
+
+curl -fsSL "${NVIDIA_REPOSITORY}/gpgkey" |
+    sudo gpg \
+        --batch \
+        --yes \
+        --dearmor \
+        -o "$KEYRING"
+
+curl -fsSL \
+    "${NVIDIA_REPOSITORY}/stable/deb/nvidia-container-toolkit.list" |
+    sed "s#deb https://#deb [signed-by=${KEYRING}] https://#g" |
+    sudo tee "$APT_SOURCE" >/dev/null
+
+sudo apt-get update
+
+# --- [4] Install toolkit ---
+
+log "[4/7] Installing NVIDIA Container Toolkit"
+
+apt-cache policy nvidia-container-toolkit
+
+sudo apt-get install -y \
+    nvidia-container-toolkit \
+    nvidia-container-toolkit-base \
+    libnvidia-container1 \
+    libnvidia-container-tools
+
+# --- [5] Configure Docker runtime ---
+
+log "[5/7] Configuring Docker runtime"
+
+sudo /usr/bin/nvidia-ctk runtime configure \
+    --runtime=docker
+
+# --- [6] Configure CDI ---
+
+log "[6/7] Configuring CDI"
+
+if systemctl cat nvidia-cdi-refresh.path >/dev/null 2>&1; then
+
+    echo "Automatic CDI refresh available"
+
+    # Avoid duplicate CDI device definitions
+    if [[ -f /etc/cdi/nvidia.yaml ]]; then
+        sudo mv /etc/cdi/nvidia.yaml \
+            "$BACKUP/nvidia-cdi-manual.yaml"
+    fi
+
+    sudo systemctl enable --now nvidia-cdi-refresh.path
+    sudo systemctl restart nvidia-cdi-refresh.service
+
+else
+
+    echo "Using manual CDI generation"
+
+    sudo mkdir -p /etc/cdi
+
+    sudo /usr/bin/nvidia-ctk cdi generate \
+        --output=/etc/cdi/nvidia.yaml
+
 fi
 
-# --- [2] Detect RT kernel ---
-log "[2/6] Checking kernel"
-KERNEL=$(uname -r)
-if [[ "$KERNEL" == *"rt"* ]]; then
-  echo "⚠️ RT kernel detected ($KERNEL)"
-  echo "⚠️ NVIDIA driver may FAIL to build with DKMS"
-  echo "👉 Recommended: switch to standard kernel (linux-image-amd64)"
+# --- [7] Validate installation ---
+
+log "[7/7] Validating installation"
+
+/usr/bin/nvidia-ctk --version
+
+/usr/bin/nvidia-container-runtime --version
+
+if ! sudo /usr/bin/nvidia-ctk cdi list; then
+    echo "⚠️ CDI list command unavailable or failed"
 fi
 
-# --- [3] Clean APT sources (avoid duplicates) ---
-log "[3/6] Fixing APT sources"
+if [[ "$RESTART_DOCKER" == "true" ]]; then
 
-# ensure non-free repos are present without overriding user config
-if ! grep -q "non-free" /etc/apt/sources.list; then
-  echo "⚠️ non-free repos missing, adding them"
+    sudo systemctl restart docker
 
-  sudo tee /etc/apt/sources.list.d/non-free.list > /dev/null <<EOF
-deb http://deb.debian.org/debian bookworm main contrib non-free non-free-firmware
-deb http://deb.debian.org/debian-security bookworm-security main contrib non-free non-free-firmware
-deb http://deb.debian.org/debian bookworm-updates main contrib non-free non-free-firmware
-EOF
+else
+
+    echo "⚠️ Docker restart skipped"
+    echo "Run 'sudo systemctl restart docker' during maintenance if needed"
+
 fi
 
-sudo apt clean
-sudo rm -rf /var/lib/apt/lists/*
-sudo apt update
-
-# --- [4] Install kernel headers ---
-log "[4/6] Installing kernel headers"
-sudo apt install -y build-essential dkms linux-headers-amd64 || \
-sudo apt install -y linux-headers-$(uname -r)
-
-# --- [5] Install NVIDIA driver ---
-log "[5/6] Installing NVIDIA driver"
-
-sudo apt install -y nvidia-driver firmware-misc-nonfree || {
-  echo "⚠️ Driver install failed. Likely due to RT kernel."
-}
-
-# --- [6] Docker NVIDIA runtime ---
-log "[6/6] Installing NVIDIA container toolkit"
-
-distribution=$(. /etc/os-release;echo $ID$VERSION_ID)
-
-curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | \
-  sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
-
-curl -fsSL https://nvidia.github.io/libnvidia-container/$distribution/libnvidia-container.list | \
-  sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
-  sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
-
-sudo apt update
-sudo apt install -y nvidia-container-toolkit
-
-sudo nvidia-ctk runtime configure --runtime=docker
-sudo systemctl restart docker || true
-
-# --- Final ---
 log "DONE"
 
-echo "👉 Reboot required"
-echo "👉 After reboot: nvidia-smi"
-echo "👉 Docker test: docker run --rm --gpus all nvidia/cuda:12.3.0-base nvidia-smi"
+echo "Backup: $BACKUP"
