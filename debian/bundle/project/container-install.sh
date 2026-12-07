@@ -157,6 +157,134 @@ print(json.dumps({
 )
 EOF
 
+cat <<'EOF' > ~/.bashrc.d/30-vault.sh
+
+# Authenticate using an OIDC backend.
+vault-login-oidc() (
+    set -euo pipefail
+
+    unset VAULT_TOKEN
+
+    vault login \
+        -method=oidc \
+        -path="${VAULT_OIDC_PATH:-google}" \
+        role="${VAULT_OIDC_ROLE:-vegito-users}" \
+        listenaddress=0.0.0.0 \
+        skip_browser=true
+)
+
+# Display the current Vault identity without exposing the token.
+vault-whoami() (
+    set -euo pipefail
+
+    vault token lookup -format=json |
+        jq '.data | {
+            entity_id,
+            display_name,
+            policies,
+            identity_policies,
+            ttl,
+            renewable,
+            path
+        }'
+)
+
+# Retrieve the Google subject associated with the current OIDC token.
+vault-user-sub() (
+    set -euo pipefail
+
+    vault token lookup -format=json |
+        jq -er '
+            .data.display_name
+            | select(startswith("google-"))
+            | ltrimstr("google-")
+        '
+)
+
+# Retrieve the canonical Vault entity name.
+vault-user-name() (
+    set -euo pipefail
+
+    local entity_id
+
+    entity_id="$(
+        vault token lookup -format=json |
+            jq -er ".data.entity_id"
+    )"
+
+    vault read -format=json "identity/entity/id/$entity_id" |
+        jq -er '.data.name'
+)
+
+# List personal secrets.
+vault-user-secrets() (
+    set -euo pipefail
+
+    local username
+    username="$(vault-user-name)"
+
+    vault kv list \
+        -mount="${VAULT_USER_SECRET_MOUNT:-secret}" \
+        "users/$username"
+)
+
+# Read a personal secret.
+vault-user-get() (
+    set -euo pipefail
+
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: vault-user-get <secret>" >&2
+        return 2
+    fi
+
+    local username
+    username="$(vault-user-name)"
+
+    vault kv get \
+        -mount="${VAULT_USER_SECRET_MOUNT:-secret}" \
+        "users/$username/$1"
+)
+
+# Write a personal secret.
+vault-user-put() (
+    set -euo pipefail
+
+    if [ "$#" -lt 2 ]; then
+        echo "Usage: vault-user-put <secret> <key=value>..." >&2
+        return 2
+    fi
+
+    local username
+    local secret="$1"
+
+    shift
+    username="$(vault-user-name)"
+
+    vault kv put \
+        -mount="${VAULT_USER_SECRET_MOUNT:-secret}" \
+        "users/$username/$secret" "$@"
+)
+
+# Display capabilities for a Vault API path.
+vault-user-capabilities() (
+    set -euo pipefail
+
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: vault-user-capabilities <api-path>" >&2
+        return 2
+    fi
+
+    vault token capabilities "$1"
+)
+
+# Revoke the current token.
+vault-logout() {
+    vault token revoke -self || return
+    unset VAULT_TOKEN
+}
+
+EOF
+
 cat <<EOF >> ~/.zshrc
 if [ -f ~/.config/shell ]; then
     . ~/.config/shell
