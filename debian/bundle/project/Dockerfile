@@ -84,6 +84,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 ENV VAULT=vault 
+ENV VAULT_ADDR=https://vault.vegito.app 
 
 ARG non_root_user=project
 ARG uid=1000
