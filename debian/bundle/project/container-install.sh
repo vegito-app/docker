@@ -115,9 +115,9 @@ if [ -f ~/.config/shell ]; then
 fi
 EOF
 
-projetct-container-install-20_gcloud.sh
+project-container-install-20_gcloud.sh
 
-projetct-container-install-30_vault.sh
+project-container-install-30_vault.sh
 
 # NPM persistence
 # This allows you to persist your npm configuration across container rebuilds.
