@@ -84,7 +84,7 @@ EOF
 
 mkdir -p ~/.bashrc.d
 
-cat <<EOF > ~/.bashrc.d/.bashrc
+cat <<EOF > ~/.bashrc.d/15-project.sh
 if [ -f ~/.config/shell ]; then
     . ~/.config/shell
 fi
