@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.34](https://github.com/vegito-app/docker/compare/v0.0.33...v0.0.34) (2026-12-07)
+
+
+### Features
+
+* **gcloud:** ajouter une fonction pour la gestion des comptes Google Cloud dans .bashrc.d ([c0019e1](https://github.com/vegito-app/docker/commit/c0019e157679bba87fe0a95235dae2e094de851b))
+
+
+### Bug Fixes
+
+* **docker:** renommer le fichier de configuration bash pour le projet ([917cad1](https://github.com/vegito-app/docker/commit/917cad1d51ca77090c5fe38840271dfeb9f41f40))
+
 ### [0.0.33](https://github.com/vegito-app/docker/compare/v0.0.32...v0.0.33) (2026-12-07)
 
 
