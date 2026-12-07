@@ -140,6 +140,8 @@ ENV PATH=${HOME}/bin:$PATH
 
 COPY container-entrypoint.sh /usr/local/bin/project-container-entrypoint.sh
 COPY container-install.sh /usr/local/bin/project-container-install.sh
+COPY container-install-20_gcloud.sh /usr/local/bin/project-container-install-20_gcloud.sh
+COPY container-install-30_vault.sh /usr/local/bin/project-container-install-30_vault.sh
 COPY container-start.sh /usr/local/bin/project-container-start.sh
 
 COPY --from=go-build /home/debian/go/bin/proxy /usr/local/bin/localproxy
