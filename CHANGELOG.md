@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.35](https://github.com/vegito-app/docker/compare/v0.0.34...v0.0.35) (2026-12-07)
+
+
+### Features
+
+* **vault:** ajouter des fonctions pour l'authentification et la gestion des secrets Vault ([f256d28](https://github.com/vegito-app/docker/commit/f256d28e244e0bf54e4cc4f64deb5d91deb8ae9b))
+
 ### [0.0.34](https://github.com/vegito-app/docker/compare/v0.0.33...v0.0.34) (2026-12-07)
 
 
