@@ -72,6 +72,19 @@ RUN case "$TARGETPLATFORM" in "linux/amd64") \
     && rm -rf /tmp/gitleaks \
     && gitleaks version
 
+# HashiCorp APT repository
+RUN curl -fsSL https://apt.releases.hashicorp.com/gpg \
+    | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo "$VERSION_CODENAME") main" \
+    > /etc/apt/sources.list.d/hashicorp.list
+
+# Vault CLI
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends vault \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV VAULT=vault 
+
 ARG non_root_user=project
 ARG uid=1000
 ARG gid=1000
