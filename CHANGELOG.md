@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.33](https://github.com/vegito-app/docker/compare/v0.0.32...v0.0.33) (2026-12-07)
+
+
+### Bug Fixes
+
+* **docker:** ajouter le dépôt APT de HashiCorp et installer Vault CLI ([f0e581e](https://github.com/vegito-app/docker/commit/f0e581e0dce4ce5d5c92e9a3c0070788e1d522ec))
+* **docker:** ajouter une variable d'environnement pour le fichier de log de Chrome ([760431f](https://github.com/vegito-app/docker/commit/760431f6945a73cd32d2170b9da3232873d58f25))
+
 ### [0.0.32](https://github.com/vegito-app/docker/compare/v0.0.31...v0.0.32) (2026-12-02)
 
 
