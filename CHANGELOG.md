@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.37](https://github.com/vegito-app/docker/compare/v0.0.36...v0.0.37) (2026-12-07)
+
+
+### Features
+
+* **docker:** ajouter des scripts d'installation pour Google Cloud et Vault ([b3dc191](https://github.com/vegito-app/docker/commit/b3dc1913f8e976a3c6bfc00dcbcc0d18cd558ccc))
+* **docker:** ajouter le guide de l'agent DockerSphere ([f0c3446](https://github.com/vegito-app/docker/commit/f0c344607c9c54c7f51489f5a8512b58395dd9b2))
+
 ### [0.0.36](https://github.com/vegito-app/docker/compare/v0.0.35...v0.0.36) (2026-12-07)
 
 
