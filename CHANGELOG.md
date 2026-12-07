@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.36](https://github.com/vegito-app/docker/compare/v0.0.35...v0.0.36) (2026-12-07)
+
+
+### Features
+
+* **docker:** ajouter des scripts d'installation pour Google Cloud et Vault ([b1374af](https://github.com/vegito-app/docker/commit/b1374afea1640fd83d3485d36ffecc64779035e2))
+
 ### [0.0.35](https://github.com/vegito-app/docker/compare/v0.0.34...v0.0.35) (2026-12-07)
 
 
