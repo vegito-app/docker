@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.38](https://github.com/vegito-app/docker/compare/v0.0.37...v0.0.38) (2026-12-08)
+
+
+### Features
+
+* **docker:** ajouter une cible de build pour le projet golang-ai-dockerd ([3398ddd](https://github.com/vegito-app/docker/commit/3398ddd9bc4968d06119d679f74ef9e0972230b4))
+* **docker:** supprimer les variables et cibles liées au projet golang-ai-dockerd ([9b0a548](https://github.com/vegito-app/docker/commit/9b0a54824111d424f9ea7c946ce60b15032cb456))
+
 ### [0.0.37](https://github.com/vegito-app/docker/compare/v0.0.36...v0.0.37) (2026-12-07)
 
 
