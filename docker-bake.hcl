@@ -152,6 +152,14 @@ group "vegito-local-ci" {
   ]
 }
 
+# Target group related to project github.com/vegito-app/local specific usage.
+group "vegito-ai-nestor-ci" {
+  targets = [
+    "vegito-trixie-debian-project-golang-ai-dockerd-ci",
+    "vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd",
+  ]
+}
+
 # Target group related to project github.com/vegito-app organization.
 group "vegito-app-ci" {
   targets = [
@@ -222,7 +230,7 @@ group "vegito-app-3-ci" {
     "vegito-trixie-debian-terraform-dockerd-ci",
     
     // Used by vegito-app/ai as common AI service base
-    "vegito-trixie-debian-desktop-x-project-obs-vscode-golang-ai-dockerd-ci",
+    "vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd-ci",
     
   ]
   pull            = true
