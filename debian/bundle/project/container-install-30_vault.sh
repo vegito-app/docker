@@ -219,6 +219,7 @@ vault-admin-approle-secret-id-revoke() (
         "auth/approle/role/$1/secret-id-accessor/destroy" \
         secret_id_accessor="$2"
 )
+
 # Store existing AppRole credentials in the administrative KV.
 # This function never generates a new SecretID.
 vault-admin-agent-credentials-store() (
@@ -262,4 +263,196 @@ vault-admin-agent-credentials-store() (
     echo "Credentials stored for $agent"
 )
 
+# Replace existing administrative AppRole credentials.
+# This function never generates or revokes a SecretID.
+vault-admin-agent-credentials-update() (
+    set -euo pipefail
+
+    local agent="${1:?Usage: vault-admin-agent-credentials-update <agent>}"
+
+    if [[ ! "$agent" =~ ^[a-z0-9-]+$ ]]; then
+        echo "Invalid agent name" >&2
+        return 2
+    fi
+
+    local path="admin/agents/$agent/approle"
+
+    local role_id
+    local secret_id
+    local secret_id_accessor
+    local previous_accessor
+    local current_version
+    local current_metadata
+
+    current_metadata="$(
+        vault kv get \
+            -mount=secret \
+            -format=json \
+            "$path" |
+            jq -e '{
+                version: .data.metadata.version,
+                accessor: .data.data.secret_id_accessor
+            }'
+    )"
+
+    current_version="$(
+        jq -er '.version' <<< "$current_metadata"
+    )"
+
+    previous_accessor="$(
+        jq -er '.accessor' <<< "$current_metadata"
+    )"
+
+    role_id="$(
+        vault-admin-approle-role-id "$agent"
+    )"
+
+    read -rs -p "New SecretID for $agent: " secret_id
+    echo >&2
+
+    secret_id_accessor="$(
+        printf '%s' "$secret_id" |
+            vault write \
+                -field=secret_id_accessor \
+                "auth/approle/role/$agent/secret-id/lookup" \
+                secret_id=-
+    )"
+
+    if [[ "$previous_accessor" == "$secret_id_accessor" ]]; then
+        echo "The SecretID is already registered" >&2
+        return 1
+    fi
+
+    printf '%s' "$secret_id" |
+        vault kv put \
+            -mount=secret \
+            -cas="$current_version" \
+            "$path" \
+            role_id="$role_id" \
+            secret_id=- \
+            secret_id_accessor="$secret_id_accessor"
+
+    echo "Credentials updated for $agent"
+    echo "Previous accessor: $previous_accessor"
+    echo "Current accessor:  $secret_id_accessor"
+)
+
+# Inspect a SecretID using its accessor.
+vault-admin-approle-secret-id-accessor-lookup() (
+    set -euo pipefail
+
+    if [ "$#" -ne 2 ]; then
+        echo "Usage: vault-admin-approle-secret-id-accessor-lookup <role> <accessor>" >&2
+        return 2
+    fi
+
+    vault write \
+        "auth/approle/role/$1/secret-id-accessor/lookup" \
+        secret_id_accessor="$2"
+)
+
+# Display administrative credential metadata without
+# exposing the RoleID or SecretID.
+vault-admin-agent-credentials-status() (
+    set -euo pipefail
+
+    local agent="${1:?Usage: vault-admin-agent-credentials-status <agent>}"
+
+    vault kv get \
+        -mount=secret \
+        -format=json \
+        "admin/agents/$agent/approle" |
+        jq --arg agent "$agent" '{
+            agent: $agent,
+            version: .data.metadata.version,
+            created_time: .data.metadata.created_time,
+            role_id_present: (
+                (.data.data.role_id // "") | length > 0
+            ),
+            secret_id_present: (
+                (.data.data.secret_id // "") | length > 0
+            ),
+            secret_id_accessor: .data.data.secret_id_accessor
+        }'
+)
+
+# Generate and register new AppRole credentials.
+# Previous SecretIDs are never revoked automatically.
+vault-admin-agent-credentials-rotate() (
+    set -euo pipefail
+
+    local agent="${1:?Usage: vault-admin-agent-credentials-rotate <agent>}"
+
+    if [[ ! "$agent" =~ ^[a-z0-9-]+$ ]]; then
+        echo "Invalid agent name" >&2
+        return 2
+    fi
+
+    local path="admin/agents/$agent/approle"
+
+    local current_metadata
+    local current_version
+    local previous_accessor
+    local role_id
+    local credentials
+    local secret_id
+    local secret_id_accessor
+
+    current_metadata="$(
+        vault kv get \
+            -mount=secret \
+            -format=json \
+            "$path" |
+            jq -e '{
+                version: .data.metadata.version,
+                accessor: .data.data.secret_id_accessor
+            }'
+    )"
+
+    current_version="$(
+        jq -er '.version' <<< "$current_metadata"
+    )"
+
+    previous_accessor="$(
+        jq -er '.accessor' <<< "$current_metadata"
+    )"
+
+    role_id="$(
+        vault-admin-approle-role-id "$agent"
+    )"
+
+    credentials="$(
+        vault write \
+            -format=json \
+            -f \
+            "auth/approle/role/$agent/secret-id"
+    )"
+
+    secret_id="$(
+        jq -er '.data.secret_id' <<< "$credentials"
+    )"
+
+    secret_id_accessor="$(
+        jq -er '.data.secret_id_accessor' <<< "$credentials"
+    )"
+
+    if ! printf '%s' "$secret_id" |
+        vault kv put \
+            -mount=secret \
+            -cas="$current_version" \
+            "$path" \
+            role_id="$role_id" \
+            secret_id=- \
+            secret_id_accessor="$secret_id_accessor"
+    then
+        echo "Credential registration failed" >&2
+        echo "Unregistered accessor: $secret_id_accessor" >&2
+        echo "Inspect or revoke it manually" >&2
+        return 1
+    fi
+
+    echo "Credentials rotated for $agent"
+    echo "Previous accessor: $previous_accessor"
+    echo "Current accessor:  $secret_id_accessor"
+)
 EOF
