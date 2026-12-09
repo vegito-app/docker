@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.41](https://github.com/vegito-app/docker/compare/v0.0.40...v0.0.41) (2026-12-09)
+
+
+### Features
+
+* **dockerd:** normaliser la notation DNS des hôtes Docker dans la fonction get_upstream_dns ([6eca5ef](https://github.com/vegito-app/docker/commit/6eca5ef8700c7ba336a45da4b07dfd54dd433414))
+
 ### [0.0.40](https://github.com/vegito-app/docker/compare/v0.0.39...v0.0.40) (2026-12-09)
 
 
