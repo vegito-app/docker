@@ -160,6 +160,14 @@ group "vegito-ai-nestor-ci" {
   ]
 }
 
+# Target group related to project github.com/vegito-app/docker-ssh-bridge specific usage.
+group "vegito-docker-ssh-bridge-ci" {
+  targets = [
+    "vegito-trixie-debian-golang-ci",
+    "vegito-trixie-debian-project-golang-docker",
+  ]
+}
+
 # Target group related to project github.com/vegito-app organization.
 group "vegito-app-ci" {
   targets = [
