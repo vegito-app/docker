@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.40](https://github.com/vegito-app/docker/compare/v0.0.39...v0.0.40) (2026-12-09)
+
+
+### Features
+
+* **vault:** ajouter une fonction pour mettre à jour les identifiants SecretID d'AppRole ([cfcd84a](https://github.com/vegito-app/docker/commit/cfcd84acb617e80817457560ba0ede488d8dfc93))
+
 ### [0.0.39](https://github.com/vegito-app/docker/compare/v0.0.38...v0.0.39) (2026-12-09)
 
 
