@@ -37,7 +37,14 @@ get_upstream_dns() {
     while IFS= read -r line; do
         if [[ "$line" =~ ^#\ ExtServers:\ \[(.*)\]$ ]]; then
             for server in ${BASH_REMATCH[1]}; do
+
+                # Normalize Docker host DNS notation.
+                server="${server#host(}"
+                server="${server%)}"
+
+                # Ignore Docker's embedded DNS resolver.
                 [[ "$server" == "127.0.0.11" ]] && continue
+
                 dns+=("$server")
             done
         fi
