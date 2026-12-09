@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.39](https://github.com/vegito-app/docker/compare/v0.0.38...v0.0.39) (2026-12-09)
+
+
+### Features
+
+* **docker:** ajouter un groupe cible pour le projet docker-ssh-bridge ([df39f8a](https://github.com/vegito-app/docker/commit/df39f8a263191c026644204c79dcf2f06019ad25))
+
 ### [0.0.38](https://github.com/vegito-app/docker/compare/v0.0.37...v0.0.38) (2026-12-08)
 
 
