@@ -156,7 +156,7 @@ group "vegito-local-ci" {
 group "vegito-ai-nestor-ci" {
   targets = [
     "vegito-trixie-debian-project-golang-ai-dockerd-ci",
-    "vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd",
+    "vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd-ci",
   ]
 }
 
@@ -164,7 +164,7 @@ group "vegito-ai-nestor-ci" {
 group "vegito-docker-ssh-bridge-ci" {
   targets = [
     "vegito-trixie-debian-golang-ci",
-    "vegito-trixie-debian-project-golang-docker",
+    "vegito-trixie-debian-project-golang-docker-ci",
   ]
 }
 
