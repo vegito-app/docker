@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.42](https://github.com/vegito-app/docker/compare/v0.0.41...v0.0.42) (2026-12-10)
+
+
+### Bug Fixes
+
+* **docker:** corriger la configuration buildkitd pour l'architecture ARM ([dce9279](https://github.com/vegito-app/docker/commit/dce9279057f806e8a7d99c842467956b34c260c7))
+
 ### [0.0.41](https://github.com/vegito-app/docker/compare/v0.0.40...v0.0.41) (2026-12-09)
 
 
