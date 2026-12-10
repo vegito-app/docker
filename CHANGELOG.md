@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.43](https://github.com/vegito-app/docker/compare/v0.0.42...v0.0.43) (2026-12-10)
+
+
+### Bug Fixes
+
+* **docker:** renommer les variables d'environnement USER en NON_ROOT_USER dans les Dockerfiles ([d298b69](https://github.com/vegito-app/docker/commit/d298b6907a8f6b159a6fd4cc1e03495636f4d51e))
+
 ### [0.0.42](https://github.com/vegito-app/docker/compare/v0.0.41...v0.0.42) (2026-12-10)
 
 
