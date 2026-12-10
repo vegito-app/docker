@@ -27,7 +27,7 @@ variable "VERSION" {
 
 variable "GO_VERSION" {
   description = "current Go version"
-  default     = "1.27.4"
+  default     = "1.27.5"
 }
 
 variable "NODE_VERSION" {
