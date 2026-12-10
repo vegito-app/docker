@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.44](https://github.com/vegito-app/docker/compare/v0.0.43...v0.0.44) (2026-12-10)
+
+
+### Bug Fixes
+
+* **docker:** corriger les cibles des groupes dans docker-bake.hcl ([c6a94f6](https://github.com/vegito-app/docker/commit/c6a94f682d027c1841171ae2a77a90621112fbb6))
+
 ### [0.0.43](https://github.com/vegito-app/docker/compare/v0.0.42...v0.0.43) (2026-12-10)
 
 
