@@ -276,7 +276,6 @@ ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
 	  docker context use default && \
 	  docker buildx create \
 	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-		--buildkitd-config buildkitd-arm64.toml \
 	    --driver docker-container \
 	    --use \
 	    --platform linux/amd64 \
@@ -287,6 +286,7 @@ ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
 	  docker buildx create \
 	    --append \
 	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+		--buildkitd-config buildkitd-arm64.toml \
 	    --platform linux/arm64 \
 	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)
 else
