@@ -17,13 +17,13 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
     python3-scipy \
     tesseract-ocr \
     zstd
-    
-    ARG ollama_version=0.31.1
-    
-    RUN curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=${ollama_version} sh
-    
-    # Runtime desktop automation
-    RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
+
+ARG ollama_version=0.31.1
+
+RUN curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=${ollama_version} sh
+
+# Runtime desktop automation
+RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-lib,target=/var/lib/apt,sharing=locked \
     apt-get update && \
     apt-get install -y \
@@ -40,8 +40,8 @@ ARG uid=1000
 ARG gid=1000
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -50,7 +50,7 @@ RUN usermod -l ${non_root_user} ${USER} \
 
 # 👤 Switch to non root user
 USER ${non_root_user}
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
 ARG uid=1000
 ARG gid=1000
@@ -123,7 +123,7 @@ RUN . .venv/bin/activate && \
     uv pip install aiohttp
 
 # /!\ Do not add Hermes venv PATH to the global PATH
-ENV PATH="${HOME}/hermes/.venv/bin/:$PATH"
+ENV PATH="${NON_ROOT_HOME}/hermes/.venv/bin/:$PATH"
 
 RUN mkdir -p /home/debian/.hermes && \
     cp -a /home/debian/hermes/. /home/debian/.hermes/

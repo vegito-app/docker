@@ -15,8 +15,8 @@ ARG uid=1000
 ARG gid=1000
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -25,11 +25,11 @@ RUN usermod -l ${non_root_user} ${USER} \
 
 USER ${non_root_user}
 
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
-RUN python3 -m venv ${HOME}/venv
+RUN python3 -m venv ${NON_ROOT_HOME}/venv
 
-ENV PATH="${HOME}/venv/bin:$PATH"
+ENV PATH="${NON_ROOT_HOME}/venv/bin:$PATH"
 
 COPY container-entrypoint.sh /usr/local/bin/python-container-entrypoint.sh
 COPY container-install.sh /usr/local/bin/python-container-install.sh

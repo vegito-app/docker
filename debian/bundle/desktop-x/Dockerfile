@@ -143,15 +143,15 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
 ENV CHROME_LOG_FILE=/tmp/chrome_debug.log
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
     echo "${non_root_user} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${non_root_user} && \
     chmod 0440 /etc/sudoers.d/${non_root_user}
 
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
 # 📦 Prepare user runtime (useful for xpra / weston / pulseaudio sockets)
 ENV XDG_RUNTIME_DIR="/run/user/${uid}"
@@ -166,7 +166,7 @@ RUN ln -sfn /usr/bin/bash /bin/sh
 # 👤 Switch to non-root user
 USER ${non_root_user}
 
-WORKDIR ${HOME}
+WORKDIR ${NON_ROOT_HOME}
 
 # Install nvidia tools for monitoring GPU usage
 RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-python-build,target=/home/debian/.cache,sharing=locked,uid=${uid},gid=${gid} \
@@ -212,4 +212,4 @@ ENV NVIDIA_VISIBLE_DEVICES=all
 ENTRYPOINT ["tini", "--", "desktop-x-entrypoint.sh"]
 CMD ["desktop-x-start.sh"]
 HEALTHCHECK CMD test -f /tmp/.xdisplay-ready || exit 1
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}

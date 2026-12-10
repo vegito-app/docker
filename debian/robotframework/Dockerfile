@@ -11,8 +11,8 @@ ARG uid=1000
 ARG gid=1000
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -20,9 +20,9 @@ RUN usermod -l ${non_root_user} ${USER} \
     chmod 0440 /etc/sudoers.d/${non_root_user}
 
 USER ${non_root_user}
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
-WORKDIR ${HOME}
+WORKDIR ${NON_ROOT_HOME}
 
 RUN --mount=type=cache,id=vegito-robotframework-${debian_version}-${TARGETPLATFORM}-pip-cache,target=/home/debian/.cache/pip,sharing=locked,uid=${uid},gid=${gid} \
     pip install \
@@ -36,7 +36,7 @@ COPY container-entrypoint.sh /usr/local/bin/robotframework-container-entrypoint.
 COPY container-install.sh /usr/local/bin/robotframework-container-install.sh
 COPY container-start.sh /usr/local/bin/robotframework-container-start.sh
 
-ENV LOCAL_ROBOTFRAMEWORK_TESTS_DIR=${HOME}/robotframework
+ENV LOCAL_ROBOTFRAMEWORK_TESTS_DIR=${NON_ROOT_HOME}/robotframework
 
 WORKDIR ${LOCAL_ROBOTFRAMEWORK_TESTS_DIR}
 

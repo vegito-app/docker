@@ -82,10 +82,11 @@ COPY --chown=${uid}:${gid} ./container-install.sh /usr/local/bin/debian-containe
 
 USER ${non_root_user}
 
-ENV USER=${non_root_user}
-ENV HOME=/home/debian
-ENV PATH=${PATH}:${HOME}/.local/bin
+ENV NON_ROOT_USER=${non_root_user}
+ENV NON_ROOT_HOME=/home/debian
 
-RUN mkdir -p ${HOME}/.local/bin
+ENV PATH=${PATH}:${NON_ROOT_HOME}/.local/bin
+
+RUN mkdir -p ${NON_ROOT_HOME}/.local/bin
 
 ENTRYPOINT ["tini", "--", "debian-entrypoint.sh"]

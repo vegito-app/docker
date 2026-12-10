@@ -4,14 +4,14 @@ ARG TARGETPLATFORM
 
 ARG uid=1000
 ARG gid=1000
-ARG go_pkg=/home/debian/go/pkg
-ARG go_cache=/home/debian/.cache/go-build
+ARG go_pkg=/go/pkg
+ARG go_cache=/root/.cache/go-build
 ENV GOMODCACHE=${go_pkg}/mod
 ENV GOCACHE=${go_cache}
-ENV GOBIN=/home/debian/go/bin
+ENV GOBIN=/go/bin
 ENV CGO_ENABLED=0
-RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked,uid=${uid},gid=${gid} \
-    --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked,uid=${uid},gid=${gid} \
+RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked  \
+    --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked  \
     go install -v github.com/vegito-app/local/proxy@e57ffca0fce2a5382ecb3da5293e2470b932fc7f
 
 FROM debian
@@ -91,8 +91,8 @@ ARG uid=1000
 ARG gid=1000
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -103,18 +103,24 @@ RUN ln -sf /usr/bin/bash /usr/bin/sh
 
 USER ${non_root_user}    
 
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
-WORKDIR ${HOME}
+WORKDIR ${NON_ROOT_HOME}
 
-ENV PATH=${PATH}:${HOME}/go/bin
+RUN mkdir -p ${NON_ROOT_HOME}/.cache
 
-ENV NVM_DIR=${HOME}/nvm
+RUN test "$(stat -c '%u:%g' "${NON_ROOT_HOME}/.cache")" \
+    = "${uid}:${gid}" \
+    && test -w "${NON_ROOT_HOME}/.cache"
+
+ENV PATH=${PATH}:${NON_ROOT_HOME}/go/bin
+
+ENV NVM_DIR=${NON_ROOT_HOME}/nvm
 
 ARG nvm_version
 ARG node_version
-RUN --mount=type=cache,id=local-builder-${debian_version}-${TARGETPLATFORM}-npm-cache,target=${HOME}/.npm,sharing=locked,uid=${uid},gid=${gid} \
-    --mount=type=cache,id=local-builder-${debian_version}-${TARGETPLATFORM}-node-gyp,target=${HOME}/.cache/node-gyp,sharing=locked,uid=${uid},gid=${gid} \
+RUN --mount=type=cache,id=local-builder-${debian_version}-${TARGETPLATFORM}-npm-cache,target=${NON_ROOT_HOME}/.npm,sharing=locked,uid=${uid},gid=${gid} \
+    --mount=type=cache,id=local-builder-${debian_version}-${TARGETPLATFORM}-node-gyp,target=${NON_ROOT_HOME}/.cache/node-gyp,sharing=locked,uid=${uid},gid=${gid} \
     set -e ; \
     # 
     mkdir -p ${NVM_DIR} ; \
@@ -136,7 +142,7 @@ RUN --mount=type=cache,id=local-builder-${debian_version}-${TARGETPLATFORM}-npm-
 ENV NODE_PATH=$NVM_DIR/versions/node/v${node_version}/lib/node_modules
 ENV PATH=$NVM_DIR/versions/node/v${node_version}/bin:$PATH
 
-ENV PATH=${HOME}/bin:$PATH
+ENV PATH=${NON_ROOT_HOME}/bin:$PATH
 
 COPY container-entrypoint.sh /usr/local/bin/project-container-entrypoint.sh
 COPY container-install.sh /usr/local/bin/project-container-install.sh
@@ -144,7 +150,7 @@ COPY container-install-20_gcloud.sh /usr/local/bin/project-container-install-20_
 COPY container-install-30_vault.sh /usr/local/bin/project-container-install-30_vault.sh
 COPY container-start.sh /usr/local/bin/project-container-start.sh
 
-COPY --from=go-build /home/debian/go/bin/proxy /usr/local/bin/localproxy
+COPY --from=go-build /go/bin/proxy /usr/local/bin/localproxy
 
 ENTRYPOINT [ "tini", "--", "project-container-entrypoint.sh" ]
 CMD [ "project-container-start.sh" ]

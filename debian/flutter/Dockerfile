@@ -23,8 +23,8 @@ ARG uid=1000
 ARG gid=1000
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -33,11 +33,11 @@ RUN usermod -l ${non_root_user} ${USER} \
 
 USER ${non_root_user}
 
-ENV USER=${non_root_user}
+ENV NON_ROOT_USER=${non_root_user}
 
 # Flutter SDK
 ARG flutter_version
-ENV FLUTTER_HOME=${HOME}/flutter
+ENV FLUTTER_HOME=${NON_ROOT_HOME}/flutter
 ENV PATH="${PATH}:${FLUTTER_HOME}/bin"
 
 RUN git clone -b stable https://github.com/flutter/flutter.git $FLUTTER_HOME && \

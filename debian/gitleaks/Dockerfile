@@ -27,8 +27,8 @@ RUN case "$TARGETPLATFORM" in "linux/amd64") \
     && rm -rf /tmp/gitleaks \
     && gitleaks version
 
-USER ${USER}
+USER ${NON_ROOT_USER}
 
-RUN python3 -m venv ${HOME}/venv
+RUN python3 -m venv ${NON_ROOT_HOME}/venv
 
-ENV PATH="${HOME}/venv/bin:$PATH"
+ENV PATH="${NON_ROOT_HOME}/venv/bin:$PATH"

@@ -5,14 +5,14 @@ ARG TARGETPLATFORM
 ARG uid=1000
 ARG gid=1000
 
-ARG go_pkg=/home/debian/go/pkg
-ARG go_cache=/home/debian/.cache/go-build
+ARG go_pkg=/go/pkg
+ARG go_cache=/root/.cache/go-build
 ENV GOMODCACHE=${go_pkg}/mod
 ENV GOCACHE=${go_cache}
-ENV GOBIN=/home/debian/go/bin
+ENV GOBIN=/go/bin
 ENV CGO_ENABLED=0
-RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked,uid=${uid},gid=${gid} \
-    --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked,uid=${uid},gid=${gid} \
+RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked \
+    --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked \
     go install -v github.com/go-delve/delve/cmd/dlv@latest \
     && go install -v honnef.co/go/tools/cmd/staticcheck@latest \
     && go install -v github.com/jesseduffield/lazydocker@latest \
@@ -31,8 +31,8 @@ ARG gid=1000
 USER root
 
 # 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${USER} \
-    && groupmod -n ${non_root_user} ${USER} \
+RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
+    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
     && \
     echo "${non_root_user}:${non_root_user}" | chpasswd && \
     adduser ${non_root_user} sudo && \
@@ -48,8 +48,8 @@ COPY --chown=${uid}:${gid} ./container-install.sh /usr/local/bin/debian-golang-c
 ENTRYPOINT [ "tini", "--", "debian-golang-container-entrypoint.sh" ]
 
 USER ${non_root_user} 
-ENV USER=${non_root_user}
-COPY --chown=${uid}:${gid} --from=go-build /home/debian/go//bin/ /home/debian/go/bin/
+ENV NON_ROOT_USER=${non_root_user}
+COPY --chown=${uid}:${gid} --from=go-build /go/bin/ /home/debian/go/bin/
 
 ENV PATH=${PATH}:/usr/local/go/bin
 RUN mkdir -p /home/debian/go/bin
