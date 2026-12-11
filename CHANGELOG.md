@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.45](https://github.com/vegito-app/docker/compare/v0.0.44...v0.0.45) (2026-12-11)
+
+
+### Bug Fixes
+
+* **docker:** ajouter la variable d'environnement GCLOUD dans le Dockerfile ([db8c799](https://github.com/vegito-app/docker/commit/db8c799f22ae3d434b59ec10fa2566947c8cff0c))
+* **docker:** mettre à jour la version de Go à 1.27.5 dans docker-bake.hcl ([59f3714](https://github.com/vegito-app/docker/commit/59f37142cfe332db639707ab926e1db4c12a63f4))
+
 ### [0.0.44](https://github.com/vegito-app/docker/compare/v0.0.43...v0.0.44) (2026-12-10)
 
 
