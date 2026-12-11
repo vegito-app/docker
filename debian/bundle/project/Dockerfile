@@ -54,6 +54,8 @@ RUN --mount=type=cache,id=local-builder-${TARGETPLATFORM}-apt-cache,target=/var/
     google-cloud-cli-gke-gcloud-auth-plugin \
     google-cloud-cli
 
+ENV GCLOUD=gcloud
+
 ARG gitleaks_version=8.28.0
 
 RUN case "$TARGETPLATFORM" in "linux/amd64") \
