@@ -1,7 +1,9 @@
 #!/bin/bash
 
-set -uo pipefail
-trap "echo Exited with code $?." EXIT
+set -euo pipefail
+trap 'echo "Exited with code $?."' EXIT
+
+mkdir -p "${HOME}/.bashrc.d"
 
 cat <<'EOF' > ~/.bashrc.d/20-gcloud.sh
 gcloud-user-sub() (
@@ -50,4 +52,39 @@ print(json.dumps({
 }, indent=2))
 ' "$account"
 )
+
+gcloud-adc-status() {
+    local file
+
+    file="${GOOGLE_APPLICATION_CREDENTIALS:-${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json}"
+
+    if [[ ! -r "$file" ]]; then
+        echo "No readable ADC file found." >&2
+        return 1
+    fi
+
+    jq '{
+        type,
+        quota_project_id,
+        client_email,
+        service_account_impersonation_url
+    }' "$file"
+}
+
+gcloud-adc-check() {
+    gcloud auth application-default print-access-token \
+        > /dev/null || return 1
+
+    echo "ADC authentication OK"
+}
+
+gcloud-impersonate() {
+    local account="${1:?Service account required}"
+
+    gcloud config set auth/impersonate_service_account "$account"
+}
+
+gcloud-impersonate-unset() {
+    gcloud config unset auth/impersonate_service_account
+}
 EOF
