@@ -6,6 +6,27 @@ trap 'echo "Exited with code $?."' EXIT
 mkdir -p "${HOME}/.bashrc.d"
 
 cat <<'EOF' > ~/.bashrc.d/20-gcloud.sh
+gcloud-status() {
+    echo "========== GCLOUD CLI =========="
+    gcloud auth list
+
+    echo
+    echo "========== PROJECT =========="
+    gcloud config get-value project
+
+    echo
+    echo "========== CLI IMPERSONATION =========="
+    gcloud config get-value auth/impersonate_service_account
+
+    echo
+    echo "========== ADC PATH =========="
+    echo "${GOOGLE_APPLICATION_CREDENTIALS:-Default discovery}"
+
+    echo
+    echo "========== ADC IDENTITY =========="
+    gcloud-adc-status
+}
+
 gcloud-user-sub() (
     set -euo pipefail
 
@@ -53,4 +74,23 @@ print(json.dumps({
 ' "$account"
 )
 
+# GCloud configuration.
+alias gcinfo='gcloud info'
+alias gcconfig='gcloud config list'
+alias gcproject='gcloud config get-value project'
+alias gcaccounts='gcloud auth list'
+alias gcservices='gcloud services list --enabled'
+
+# GCloud CLI authentication.
+alias gclogin='gcloud auth login --no-launch-browser'
+alias gcimp='gcloud-impersonate'
+alias gcunimp='gcloud-impersonate-unset'
+
+# Application Default Credentials.
+alias gcal='gcloud-adc-login'
+alias gcas='gcloud-adc-status'
+alias gcac='gcloud-adc-check'
+alias gcar='gcloud auth application-default revoke'
+
+alias gcs='gcloud-status'
 EOF
