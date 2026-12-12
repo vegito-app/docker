@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.47](https://github.com/vegito-app/docker/compare/v0.0.46...v0.0.47) (2026-12-12)
+
+
+### Features
+
+* **docker:** ajouter des fonctions pour gérer l'authentification ADC et la publication des identifiants de service ([2ab5dc6](https://github.com/vegito-app/docker/commit/2ab5dc6824e59e6d5c005d2861b7e7c81d8c4133))
+
+
+### Bug Fixes
+
+* **docker:** corriger le chemin de configuration de gcloud dans le script d'installation ([2fe8248](https://github.com/vegito-app/docker/commit/2fe82484da917b132bcf229d5e6421775227a55b))
+
 ### [0.0.46](https://github.com/vegito-app/docker/compare/v0.0.45...v0.0.46) (2026-12-12)
 
 
