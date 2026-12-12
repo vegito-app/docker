@@ -117,12 +117,6 @@ EOF
 
 project-container-install-20_gcloud.sh
 
-cat <<EOF > "${HOME}/.bashrc.d/21-gcloud-adc.sh"
-export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${local_container_cache}/gcloud/application_default_credentials.json}"
-EOF
-
-project-container-install-30_vault.sh
-
 # NPM persistence
 # This allows you to persist your npm configuration across container rebuilds.
 NPM_DIR=${HOME}/.npm
@@ -130,10 +124,31 @@ NPM_DIR=${HOME}/.npm
 mkdir -p ${local_container_cache}/npm
 ln -sfn ${local_container_cache}/npm $NPM_DIR
 
-# GCP persistence
-# This allows you to persist your gcloud configuration across container rebuilds.
-GCLOUD_CONFIG=${HOME}/.config/gcloud
-mkdir -p $GCLOUD_CONFIG ${local_container_cache}/gcloud
-rm -rf $GCLOUD_CONFIG
-ln -sfn ${local_container_cache}/gcloud $GCLOUD_CONFIG
+# GCloud configuration persistence.
 
+GCLOUD_CONFIG="${HOME}/.config/gcloud"
+GCLOUD_PERSISTENT_DIR="${local_container_cache}/gcloud"
+
+mkdir -p "$(dirname "$GCLOUD_CONFIG")"
+mkdir -p "$GCLOUD_PERSISTENT_DIR"
+
+chmod 700 "$GCLOUD_PERSISTENT_DIR"
+
+# Protect existing ADC.
+if [[ -f "$GCLOUD_PERSISTENT_DIR/application_default_credentials.json" ]]; then
+    chmod 600 "$GCLOUD_PERSISTENT_DIR/application_default_credentials.json"
+fi
+
+# Refuse to overwrite an existing configuration directory.
+if [[ ! -L "$GCLOUD_CONFIG" && -e "$GCLOUD_CONFIG" ]]; then
+    echo "Existing GCloud configuration requires migration." >&2
+    exit 1
+fi
+
+ln -sfnT "$GCLOUD_PERSISTENT_DIR" "$GCLOUD_CONFIG"
+
+cat <<EOF > "${HOME}/.bashrc.d/21-gcloud-adc.sh"
+export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${GCLOUD_PERSISTENT_DIR}/application_default_credentials.json}"
+EOF
+
+project-container-install-30_vault.sh
