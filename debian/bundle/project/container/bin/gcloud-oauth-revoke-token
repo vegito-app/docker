@@ -1,0 +1,21 @@
+#!/bin/bash
+
+set -euo pipefail
+
+read -rs -p "OAuth token to revoke: " token
+echo >&2
+
+if [[ -z "$token" ]]; then
+    echo "Missing OAuth token." >&2
+    exit 2
+fi
+
+printf '%s' "$token" | \
+    curl --silent --show-error --fail-with-body \
+        --request POST \
+        --data-urlencode 'token@-' \
+        https://oauth2.googleapis.com/revoke
+
+unset token
+
+echo "✅ OAuth token revocation accepted."
