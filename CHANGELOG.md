@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.48](https://github.com/vegito-app/docker/compare/v0.0.47...v0.0.48) (2026-12-12)
+
+
+### Features
+
+* **docker:** ajouter un script pour configurer les identifiants d'application Google ([09bc0e5](https://github.com/vegito-app/docker/commit/09bc0e53da9304355fbe4a7699c299a57c9a617f))
+
+
+### Bug Fixes
+
+* **bash:** corriger la syntaxe de trap dans plusieurs scripts d'installation ([6f0611f](https://github.com/vegito-app/docker/commit/6f0611f5f7f271672d97681c8fa0a3850d51cfd8))
+
 ### [0.0.47](https://github.com/vegito-app/docker/compare/v0.0.46...v0.0.47) (2026-12-12)
 
 
