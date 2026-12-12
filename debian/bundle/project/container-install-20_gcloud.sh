@@ -53,6 +53,71 @@ print(json.dumps({
 ' "$account"
 )
 
+gcloud-adc-login() {
+    local service_account="${1:-}"
+
+    if [[ "$service_account" != *@*.iam.gserviceaccount.com ]]; then
+        echo "Usage: gcloud-adc-login <service-account-email>" >&2
+        echo "Expected a service account, not a Google user." >&2
+        return 2
+    fi
+
+    env -u GOOGLE_APPLICATION_CREDENTIALS \
+        gcloud auth application-default login \
+        --no-launch-browser \
+        --impersonate-service-account="$service_account" \
+        || return 1
+
+    env -u GOOGLE_APPLICATION_CREDENTIALS \
+        gcloud auth application-default print-access-token \
+        > /dev/null || return 1
+
+    echo "✅ ADC successfully configured."
+}
+
+gcloud-adc-publish() {
+    local source
+    local destination
+    local tmp
+
+    source="${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json"
+
+    destination="${1:-${GOOGLE_APPLICATION_CREDENTIALS:-}}"
+
+    if [[ -z "$destination" ]]; then
+        echo "ADC destination required." >&2
+        return 1
+    fi
+
+    if [[ ! -r "$source" ]]; then
+        echo "No readable local ADC found." >&2
+        return 1
+    fi
+
+    jq -e '.type == "impersonated_service_account"' \
+        "$source" > /dev/null || return 1
+
+    if [[ "$source" -ef "$destination" ]]; then
+        echo "ADC already published."
+        return 0
+    fi
+
+    tmp="$(mktemp "$(dirname "$destination")/.adc.XXXXXX")" \
+        || return 1
+
+    if ! install -m 0600 "$source" "$tmp"; then
+        rm -f "$tmp"
+        return 1
+    fi
+
+    if ! mv -f "$tmp" "$destination"; then
+        rm -f "$tmp"
+        return 1
+    fi
+
+    echo "✅ ADC published to $destination"
+}
+
 gcloud-adc-status() {
     local file
 
@@ -87,4 +152,8 @@ gcloud-impersonate() {
 gcloud-impersonate-unset() {
     gcloud config unset auth/impersonate_service_account
 }
+EOF
+
+cat <<EOF > "${HOME}/.bashrc.d/21-gcloud-adc.sh"
+export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${local_container_cache}/gcloud/application_default_credentials.json}"
 EOF
