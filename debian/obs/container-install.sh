@@ -1,7 +1,7 @@
 #!/bin/bash
 
-set -uo pipefail
-trap "echo Exited with code $?." EXIT
+set -euo pipefail
+trap 'echo "Exited with code $?."' EXIT
 
 # Use a local directory to persist container caches and configurations across container rebuilds.
 # You can override the default location by setting the CONTAINER_CACHE environment variable.

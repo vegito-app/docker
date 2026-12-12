@@ -1,7 +1,7 @@
 #!/bin/bash
 
-set -uo pipefail
-trap "echo Exited with code $?." EXIT
+set -euo pipefail
+trap 'echo "Exited with code $?."' EXIT
 
 
 cat <<'EOF' > ~/.bashrc.d/30-vault.sh

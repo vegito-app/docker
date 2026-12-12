@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-trap "echo Exited with code $?." EXIT
+trap 'echo "Exited with code $?."' EXIT
 
 # 🐧 Setup Debian
 debian-entrypoint.sh echo "✅ Debian setup complete."

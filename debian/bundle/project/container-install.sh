@@ -1,7 +1,7 @@
 #!/bin/bash
 
-set -uo pipefail
-trap "echo Exited with code $?." EXIT
+set -euo pipefail
+trap 'echo "Exited with code $?."' EXIT
 
 # Use a local directory to persist container caches and configurations across container rebuilds.
 # You can override the default location by setting the CONTAINER_CACHE environment variable.
@@ -135,5 +135,5 @@ ln -sfn ${local_container_cache}/npm $NPM_DIR
 GCLOUD_CONFIG=${HOME}/.config/gcloud
 mkdir -p $GCLOUD_CONFIG ${local_container_cache}/gcloud
 rm -rf $GCLOUD_CONFIG
-ln -sfn ${local_container_cache}/google-cloud $GCLOUD_CONFIG
+ln -sfn ${local_container_cache}/gcloud $GCLOUD_CONFIG
 

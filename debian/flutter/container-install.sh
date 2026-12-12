@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/bin/bash
 
-set -uo pipefail
+set -euo pipefail
 
 
 caches_refresh_success=false

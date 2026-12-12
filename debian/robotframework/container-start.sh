@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-trap "echo Exited with code $?." EXIT
+trap 'echo "Exited with code $?."' EXIT
 
 kill_jobs() {
     echo "Killing background jobs"
