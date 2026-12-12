@@ -1,0 +1,44 @@
+#!/bin/bash
+
+set -euo pipefail
+
+local source
+local destination
+local tmp
+
+source="${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json"
+
+destination="${1:-${GOOGLE_APPLICATION_CREDENTIALS:-}}"
+
+if [[ -z "$destination" ]]; then
+    echo "ADC destination required." >&2
+    exit 1
+fi
+
+if [[ ! -r "$source" ]]; then
+    echo "No readable local ADC found." >&2
+    exit 1
+fi
+
+jq -e '.type == "impersonated_service_account"' \
+    "$source" > /dev/null || exit 1
+
+if [[ "$source" -ef "$destination" ]]; then
+    echo "ADC already published."
+    exit 0
+fi
+
+tmp="$(mktemp "$(dirname "$destination")/.adc.XXXXXX")" \
+    || exit 1
+
+if ! install -m 0600 "$source" "$tmp"; then
+    rm -f "$tmp"
+    exit 1
+fi
+
+if ! mv -f "$tmp" "$destination"; then
+    rm -f "$tmp"
+    exit 1
+fi
+
+echo "✅ ADC published to $destination"

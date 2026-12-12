@@ -152,6 +152,8 @@ COPY container/install-20_gcloud.sh /usr/local/bin/project-container-install-20_
 COPY container/install-30_vault.sh /usr/local/bin/project-container-install-30_vault.sh
 COPY container/start.sh /usr/local/bin/project-container-start.sh
 
+COPY --chmod=0755 container/bin/ /usr/local/bin/
+
 COPY --from=go-build /go/bin/proxy /usr/local/bin/localproxy
 
 ENTRYPOINT [ "tini", "--", "project-container-entrypoint.sh" ]

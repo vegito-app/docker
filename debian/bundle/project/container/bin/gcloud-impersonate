@@ -1,0 +1,12 @@
+#!/bin/bash
+
+set -euo pipefail
+
+account="${1:?Service account required}"
+
+if [[ "$account" != *@*.iam.gserviceaccount.com ]]; then
+    echo "Invalid service account email." >&2
+    exit 2
+fi
+
+gcloud config set auth/impersonate_service_account "$account"

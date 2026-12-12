@@ -1,0 +1,5 @@
+#!/bin/bash
+
+set -euo pipefail
+
+gcloud config unset auth/impersonate_service_account

@@ -1,0 +1,17 @@
+#!/bin/bash
+
+set -euo pipefail
+
+file="${GOOGLE_APPLICATION_CREDENTIALS:-${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json}"
+
+if [[ ! -r "$file" ]]; then
+    echo "No readable ADC file found." >&2
+    exit 1
+fi
+
+jq '{
+    type,
+    quota_project_id,
+    client_email,
+    service_account_impersonation_url
+}' "$file"
