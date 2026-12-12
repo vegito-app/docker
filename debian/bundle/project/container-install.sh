@@ -117,6 +117,10 @@ EOF
 
 project-container-install-20_gcloud.sh
 
+cat <<EOF > "${HOME}/.bashrc.d/21-gcloud-adc.sh"
+export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${local_container_cache}/gcloud/application_default_credentials.json}"
+EOF
+
 project-container-install-30_vault.sh
 
 # NPM persistence
@@ -132,3 +136,4 @@ GCLOUD_CONFIG=${HOME}/.config/gcloud
 mkdir -p $GCLOUD_CONFIG ${local_container_cache}/gcloud
 rm -rf $GCLOUD_CONFIG
 ln -sfn ${local_container_cache}/google-cloud $GCLOUD_CONFIG
+

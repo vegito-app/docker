@@ -153,7 +153,3 @@ gcloud-impersonate-unset() {
     gcloud config unset auth/impersonate_service_account
 }
 EOF
-
-cat <<EOF > "${HOME}/.bashrc.d/21-gcloud-adc.sh"
-export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${local_container_cache}/gcloud/application_default_credentials.json}"
-EOF
