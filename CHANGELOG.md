@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.51](https://github.com/vegito-app/docker/compare/v0.0.50...v0.0.51) (2026-12-13)
+
+
+### Features
+
+* **docker:** provide reusable Docker and Buildx CLI helpers ([682d7e3](https://github.com/vegito-app/docker/commit/682d7e306bdc39910ce8a55439956ea9d43caef5))
+
 ### [0.0.50](https://github.com/vegito-app/docker/compare/v0.0.49...v0.0.50) (2026-12-13)
 
 
