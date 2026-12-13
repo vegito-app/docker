@@ -40,16 +40,12 @@ WORKDIR ${NON_ROOT_HOME}
 #     = "${uid}:${gid}" \
 #     && test -w "${NON_ROOT_HOME}/.cache"
 
-# COPY container/entrypoint.sh /usr/local/bin/project-container-entrypoint.sh
-# COPY container/install.sh /usr/local/bin/project-container-install.sh
-# COPY container/install-20_gcloud.sh /usr/local/bin/project-container-install-20_gcloud.sh
-# COPY container/install-30_vault.sh /usr/local/bin/project-container-install-30_vault.sh
-# COPY container/start.sh /usr/local/bin/project-container-start.sh
+COPY container/entrypoint.sh /usr/local/bin/vault-container-entrypoint.sh
+COPY container/install.sh /usr/local/bin/vault-container-install.sh
+COPY container/install-30_vault.sh /usr/local/bin/vault-container-install-30_vault.sh
 
 COPY --chmod=0755 container/bin/ /usr/local/bin/
 
-# COPY --from=go-build /go/bin/proxy /usr/local/bin/localproxy
-
-# ENTRYPOINT [ "tini", "--", "project-container-entrypoint.sh" ]
-# CMD [ "project-container-start.sh" ]
+ENTRYPOINT [ "tini", "--", "vault-container-entrypoint.sh" ]
+# CMD [ "vault-container-start.sh" ]
 

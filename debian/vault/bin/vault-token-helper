@@ -1,0 +1,57 @@
+
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+umask 077
+
+CONFIG_FILE="${HOME}/.config/vault/token-directory"
+
+if [[ -n "${VAULT_TOKEN_DIR:-}" ]]; then
+    TOKEN_DIR="$VAULT_TOKEN_DIR"
+elif [[ -r "$CONFIG_FILE" ]]; then
+    TOKEN_DIR="$(cat "$CONFIG_FILE")"
+else
+    TOKEN_DIR="${HOME}/.config/vault"
+fi
+
+: "${VAULT_ADDR:?VAULT_ADDR is required}"
+
+mkdir -p "$TOKEN_DIR"
+chmod 700 "$TOKEN_DIR"
+
+# Isolate cached tokens by Vault server and namespace.
+TOKEN_KEY="$(
+    printf '%s\n%s\n' \
+        "$VAULT_ADDR" \
+        "${VAULT_NAMESPACE:-}" |
+        sha256sum | cut -d ' ' -f 1
+)"
+
+TOKEN_FILE="${TOKEN_DIR}/token-${TOKEN_KEY}"
+
+case "${1:-}" in
+    get)
+        if [[ -f "$TOKEN_FILE" ]]; then
+            cat "$TOKEN_FILE"
+        fi
+        ;;
+
+    store)
+        tmp="$(mktemp "${TOKEN_DIR}/.token.XXXXXXXX")"
+        trap 'rm -f -- "$tmp"' EXIT
+
+        cat > "$tmp"
+        chmod 600 "$tmp"
+        mv -fT -- "$tmp" "$TOKEN_FILE"
+        ;;
+
+    erase)
+        rm -f -- "$TOKEN_FILE"
+        ;;
+
+    *)
+        echo "Usage: vault-token-helper {get|store|erase}" >&2
+        exit 2
+        ;;
+esac
