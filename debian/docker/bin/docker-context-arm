@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+ARM_CONTEXT="${VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME:-${BUILDER}-arm}"
+ENDPOINT="${VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT:?Missing ARM endpoint}"
+if docker context inspect "$ARM_CONTEXT" >/dev/null 2>&1; then
+    actual=$(docker context inspect "$ARM_CONTEXT" --format '{{.Endpoints.docker.Host}}')
+    [[ $actual == "$ENDPOINT" ]] || { echo "ARM context endpoint mismatch: $actual != $ENDPOINT" >&2; exit 1; }
+else
+    docker context create "$ARM_CONTEXT" --docker "host=$ENDPOINT"
+fi

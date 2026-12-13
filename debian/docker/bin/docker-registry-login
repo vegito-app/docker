@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lab compatibility assumption: local registries need no login, Docker Hub does.
+# Override in the project Makefile if your lab authentication differs.
+login_hub() {
+    : "${VEGITO_DOCKERHUB_USERNAME:?Missing Docker Hub username}"
+    : "${VEGITO_DOCKERHUB_PAT:?Missing Docker Hub PAT}"
+    printf '%s\n' "$VEGITO_DOCKERHUB_PAT" | docker login --username "$VEGITO_DOCKERHUB_USERNAME" --password-stdin
+}
+read -r -a registries <<< "${VEGITO_DOCKER_REGISTRIES:-lab}"
+for registry in "${registries[@]}"; do
+    case $registry in
+        lab|dockerhub) login_hub ;;
+        gcr|artifact-registry)
+            command -v gcloud >/dev/null || { echo 'gcloud is required for Artifact Registry' >&2; exit 1; }
+            host="${GOOGLE_CLOUD_DOCKER_REGISTRY:-${GOOGLE_CLOUD_REGION:-europe-west1}-docker.pkg.dev}"
+            [[ $host =~ ^[a-z0-9-]+-docker\.pkg\.dev$ || $host =~ ^([a-z]+\.)?gcr\.io$ ]] || { echo "Invalid Google registry host: $host" >&2; exit 1; }
+            gcloud auth configure-docker "$host" --quiet
+            ;;
+        *)
+            : "${VEGITO_DOCKER_REGISTRY_USERNAME:?Missing registry username}"
+            : "${VEGITO_DOCKER_REGISTRY_PASSWORD:?Missing registry password}"
+            printf '%s\n' "$VEGITO_DOCKER_REGISTRY_PASSWORD" | docker login "$registry" --username "$VEGITO_DOCKER_REGISTRY_USERNAME" --password-stdin
+            ;;
+    esac
+done

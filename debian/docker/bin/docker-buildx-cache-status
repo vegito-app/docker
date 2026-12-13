@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+docker buildx du --builder "$BUILDER" "$@"
+if [[ -n ${LOCAL_DOCKER_BUILDX_LOCAL_CACHE_DIR:-} && -d $LOCAL_DOCKER_BUILDX_LOCAL_CACHE_DIR ]]; then
+    du -sh -- "$LOCAL_DOCKER_BUILDX_LOCAL_CACHE_DIR"
+fi

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+CONTEXT="${VEGITO_DOCKER_CONTEXT:-default}"
+NODE="${VEGITO_DOCKER_BUILDX_NATIVE_NODE:-${BUILDER}0}"
+DNS="${VEGITO_DOCKER_BUILDX_NATIVE_DNS:-}"
+[[ -n $DNS ]] || exit 0
+# Accept one or more whitespace-separated IP addresses, not resolv.conf directives.
+read -r -a servers <<< "$DNS"
+for server in "${servers[@]}"; do
+    [[ $server =~ ^[0-9a-fA-F:.]+$ ]] || { echo "Invalid DNS address: $server" >&2; exit 1; }
+done
+docker --context "$CONTEXT" exec "buildx_buildkit_${NODE}" \
+    sh -c 'printf "nameserver %s\n" "$@" > /etc/resolv.conf' sh "${servers[@]}"

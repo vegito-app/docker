@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CACHE="${LOCAL_DOCKER_BUILDX_LOCAL_CACHE_DIR:?Set LOCAL_DOCKER_BUILDX_LOCAL_CACHE_DIR explicitly}"
+force=false
+case ${1:-} in --force|-f) force=true;; '') ;; *) echo 'Usage: docker-buildx-cache-clean [--force]' >&2; exit 2;; esac
+[[ ! -L $CACHE ]] || { echo 'Refusing symlink cache directory' >&2; exit 1; }
+[[ -e $CACHE ]] || exit 0
+[[ -d $CACHE ]] || { echo 'Cache is not a directory' >&2; exit 1; }
+CACHE=$(realpath -e -- "$CACHE")
+# Require a recognized dedicated cache directory, not an arbitrary parent.
+case ${CACHE##*/} in buildx-cache|docker-buildx-cache|vegito-docker-buildx-cache|nestor-docker-buildx-cache) ;; *) echo "Refusing unrecognized cache directory: $CACHE" >&2; exit 1;; esac
+[[ $CACHE != / && $CACHE != "${HOME:-}" && $CACHE != "$(pwd -P)" ]] || exit 1
+du -sh -- "$CACHE"
+if [[ $force != true ]]; then
+    [[ -t 0 ]] || { echo 'Use --force for noninteractive deletion' >&2; exit 1; }
+    read -r -p "Delete $CACHE? [y/N] " answer
+    [[ $answer == y || $answer == Y ]] || exit 0
+fi
+rm -rf --one-file-system -- "$CACHE"

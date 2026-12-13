@@ -127,6 +127,9 @@ RUN chmod +x /usr/local/bin/debian-docker-install.sh
 
 COPY  --chown=${uid}:${gid} --from=go-build  /go/bin/lazydocker /usr/local/bin/lazydocker
 
+# Docker CLI helpers
+COPY --chmod=755 bin/ /usr/local/bin/
+
 USER ${non_root_user}
 
 ENV NON_ROOT_USER=${non_root_user}

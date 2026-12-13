@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+docker context ls
+docker buildx ls
+exec docker buildx inspect "$BUILDER" "$@"

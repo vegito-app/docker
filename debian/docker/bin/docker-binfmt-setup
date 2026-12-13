@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONTEXT="${VEGITO_DOCKER_CONTEXT:-default}"
+IMAGE="${VEGITO_DOCKER_BINFMT_IMAGE:-tonistiigi/binfmt:latest}"
+PLATFORMS="${VEGITO_DOCKER_BINFMT_PLATFORMS:-all}"
+exec docker --context "$CONTEXT" run --privileged --rm "$IMAGE" --install "$PLATFORMS"

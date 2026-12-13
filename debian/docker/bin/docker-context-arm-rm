@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+ARM_CONTEXT="${VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME:-${BUILDER}-arm}"
+[[ $ARM_CONTEXT != default ]] || { echo 'Refusing to remove default context' >&2; exit 1; }
+exec docker context rm "$@" "$ARM_CONTEXT"

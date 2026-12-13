@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+CONTEXT="${VEGITO_DOCKER_CONTEXT:-default}"
+ARM_CONTEXT="${VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME:-${BUILDER}-arm}"
+NATIVE_NODE="${VEGITO_DOCKER_BUILDX_NATIVE_NODE:-${BUILDER}0}"
+ARM_NODE="${VEGITO_DOCKER_BUILDX_ARM_NODE:-${BUILDER}-arm}"
+ARM_ENABLED="${VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER:-false}"
+CONFIG_DIR="${VEGITO_DOCKER_CONFIG_DIR:-/usr/local/share/vegito/docker}"
+NATIVE_CONFIG="${VEGITO_DOCKER_BUILDKITD_CONFIG:-}"
+ARM_CONFIG="${VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG:-}"
+INSTALL_BINFMT="${VEGITO_DOCKER_BUILDX_INSTALL_BINFMT:-true}"
+case $ARM_ENABLED in
+    true) MEMORY="${VEGITO_DOCKER_BUILDX_MEMORY:-20g}"; PLATFORMS=linux/amd64; : "${VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT:?Missing ARM endpoint}" ;;
+    false) MEMORY="${VEGITO_DOCKER_BUILDX_MEMORY:-8g}"; PLATFORMS=linux/amd64,linux/arm64 ;;
+    *) echo "Invalid ARM flag: $ARM_ENABLED" >&2; exit 2 ;;
+esac
+case $INSTALL_BINFMT in true|false) ;; *) echo 'Invalid binfmt flag' >&2; exit 2;; esac
+# Preserve the old single-node use of the ARM64 config when explicitly set.
+if [[ -z $NATIVE_CONFIG ]]; then
+    if [[ $ARM_ENABLED == false && -n $ARM_CONFIG ]]; then NATIVE_CONFIG=$ARM_CONFIG
+    elif [[ -f $CONFIG_DIR/buildkitd.toml ]]; then NATIVE_CONFIG=$CONFIG_DIR/buildkitd.toml; fi
+fi
+if [[ -z $ARM_CONFIG && -f $CONFIG_DIR/buildkitd-arm64.toml ]]; then ARM_CONFIG=$CONFIG_DIR/buildkitd-arm64.toml; fi
+for config in "$NATIVE_CONFIG" "$ARM_CONFIG"; do
+    [[ -z $config || -r $config ]] || { echo "Unreadable BuildKit config: $config" >&2; exit 1; }
+done
+# Driver options are space-separated key=value tokens, never evaluated as shell code.
+read -r -a driver_opts <<< "${VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:-}"
+args=(); has_memory=false
+for opt in "${driver_opts[@]}"; do
+    [[ $opt == *=* ]] || { echo "Invalid driver option: $opt" >&2; exit 2; }
+    [[ $opt == memory=* ]] && has_memory=true
+    args+=(--driver-opt "$opt")
+done
+if [[ $has_memory == false ]]; then args+=(--driver-opt "memory=$MEMORY"); fi
+docker --context "$CONTEXT" info >/dev/null
+if [[ $ARM_ENABLED == false && $INSTALL_BINFMT == true ]]; then docker-binfmt-setup; fi
+if ! docker buildx inspect "$BUILDER" >/dev/null 2>&1; then
+    create=(--name "$BUILDER" --node "$NATIVE_NODE" --driver docker-container --platform "$PLATFORMS" "${args[@]}")
+    if [[ -n $NATIVE_CONFIG ]]; then create+=(--buildkitd-config "$NATIVE_CONFIG"); fi
+    docker buildx create "${create[@]}" "$CONTEXT"
+fi
+# Existing builders are not destroyed or silently reconfigured.
+if [[ $ARM_ENABLED == true ]]; then
+    docker-context-arm
+    info=$(docker buildx inspect "$BUILDER")
+    if ! awk -v node="$ARM_NODE" -v context="$ARM_CONTEXT" '
+        $1=="Name:" && $2==node {found=1}
+        $1=="Endpoint:" && $2==context {found=1}
+        END {exit !found}' <<< "$info"; then
+        create=(--append --name "$BUILDER" --node "$ARM_NODE" --platform linux/arm64)
+        if [[ -n $ARM_CONFIG ]]; then create+=(--buildkitd-config "$ARM_CONFIG"); fi
+        docker buildx create "${create[@]}" "$ARM_CONTEXT"
+    fi
+fi
+docker buildx use "$BUILDER"
+docker buildx inspect "$BUILDER" --bootstrap
+docker-buildx-configure-dns
