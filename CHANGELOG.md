@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.52](https://github.com/vegito-app/docker/compare/v0.0.51...v0.0.52) (2026-12-13)
+
+
+### Features
+
+* **docker:** ajouter des cibles de construction pour Vault. ([201c0b5](https://github.com/vegito-app/docker/commit/201c0b54b0c2c6a043e157521ab37358bc522865))
+* **docker:** ajouter des scripts d'installation et de configuration pour Vault ([8235297](https://github.com/vegito-app/docker/commit/823529731accd7719a1c2a7c90fa19a6f9b0c145))
+
 ### [0.0.51](https://github.com/vegito-app/docker/compare/v0.0.50...v0.0.51) (2026-12-13)
 
 
