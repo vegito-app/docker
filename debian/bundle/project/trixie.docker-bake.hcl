@@ -121,7 +121,7 @@ target "vegito-trixie-debian-project-version-ci" {
   inherits = ["vegito-trixie-debian-project-base"]
   contexts = {
     debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_VERSION}"
-    debian        = "target:vegito-trixie-debian"
+    debian        = "target:vegito-trixie-debian-version-ci"
   }
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_IMAGE_VERSION,
