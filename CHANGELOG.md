@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.50](https://github.com/vegito-app/docker/compare/v0.0.49...v0.0.50) (2026-12-13)
+
+
+### Features
+
+* **ci:** ajouter de nouveaux groupes pour les projets Trixie ([0464961](https://github.com/vegito-app/docker/commit/0464961f3854c777a4a2a0e1926fc88f2b874227))
+
+
+### Bug Fixes
+
+* **trixie:** corriger la cible de l'image Debian dans le contexte CI ([bcab297](https://github.com/vegito-app/docker/commit/bcab29759e03965b77695cba4feab96266556dc6))
+
 ### [0.0.49](https://github.com/vegito-app/docker/compare/v0.0.48...v0.0.49) (2026-12-13)
 
 
