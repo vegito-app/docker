@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-whoami() (
+    set -euo pipefail
+
+    vault token lookup -format=json |
+        jq '.data | {
+            entity_id,
+            display_name,
+            policies,
+            identity_policies,
+            ttl,
+            renewable,
+            path
+        }'
+)
+
+vault-whoami "$@"

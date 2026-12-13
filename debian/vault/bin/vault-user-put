@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-user-put() (
+    set -euo pipefail
+
+    if [ "$#" -lt 2 ]; then
+        echo "Usage: vault-user-put <secret> <key=value>..." >&2
+        return 2
+    fi
+
+    local username
+    local secret="$1"
+
+    shift
+    username="$(vault-user-name)"
+
+    vault kv put \
+        -mount="${VAULT_USER_SECRET_MOUNT:-secret}" \
+        "users/$username/$secret" "$@"
+)
+
+vault-user-put "$@"

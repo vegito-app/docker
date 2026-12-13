@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-user-sub() (
+    set -euo pipefail
+
+    vault token lookup -format=json |
+        jq -er '
+            .data.display_name
+            | select(startswith("google-"))
+            | ltrimstr("google-")
+        '
+)
+
+vault-user-sub "$@"

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-login-approle() (
+    set -euo pipefail
+
+    : "${VAULT_ROLE_ID:?VAULT_ROLE_ID is required}"
+    : "${VAULT_SECRET_ID:?VAULT_SECRET_ID is required}"
+
+    unset VAULT_TOKEN
+
+    printf '%s' "$VAULT_SECRET_ID" |
+        vault login \
+            -no-print \
+            -method=approle \
+            -path="${VAULT_APPROLE_PATH:-approle}" \
+            role_id="$VAULT_ROLE_ID" \
+            secret_id=-
+)
+
+vault-login-approle "$@"

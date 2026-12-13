@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-admin-approle-role-id() (
+    set -euo pipefail
+
+    local role="${1:?Usage: vault-admin-approle-role-id <role>}"
+
+    vault read \
+        -field=role_id \
+        "auth/approle/role/$role/role-id"
+)
+
+vault-admin-approle-role-id "$@"

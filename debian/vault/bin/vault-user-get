@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-user-get() (
+    set -euo pipefail
+
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: vault-user-get <secret>" >&2
+        return 2
+    fi
+
+    local username
+    username="$(vault-user-name)"
+
+    vault kv get \
+        -mount="${VAULT_USER_SECRET_MOUNT:-secret}" \
+        "users/$username/$1"
+)
+
+vault-user-get "$@"

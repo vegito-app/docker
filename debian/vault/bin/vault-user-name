@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-user-name() (
+    set -euo pipefail
+
+    local entity_id
+
+    entity_id="$(
+        vault token lookup -format=json |
+            jq -er ".data.entity_id"
+    )"
+
+    vault read -format=json "identity/entity/id/$entity_id" |
+        jq -er '.data.name'
+)
+
+vault-user-name "$@"

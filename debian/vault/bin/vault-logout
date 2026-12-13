@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# An executable cannot unset VAULT_TOKEN in its parent shell.
+vault token revoke -self
+if [[ -n ${VAULT_TOKEN:-} ]]; then
+    echo "Token revoked. Run unset VAULT_TOKEN in the calling shell." >&2
+fi

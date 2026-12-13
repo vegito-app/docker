@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-admin-approle-list() (
+    set -euo pipefail
+
+    vault list auth/approle/role
+)
+
+vault-admin-approle-list "$@"

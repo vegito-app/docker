@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-login-oidc() (
+    set -euo pipefail
+
+    unset VAULT_TOKEN
+
+    vault login \
+        -method=oidc \
+        -path="${VAULT_OIDC_PATH:-google}" \
+        role="${VAULT_OIDC_ROLE:-vegito-users}" \
+        listenaddress=0.0.0.0 \
+        skip_browser=true
+)
+
+vault-login-oidc "$@"

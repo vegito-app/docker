@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+vault-user-capabilities() (
+    set -euo pipefail
+
+    if [ "$#" -ne 1 ]; then
+        echo "Usage: vault-user-capabilities <api-path>" >&2
+        return 2
+    fi
+
+    vault token capabilities "$1"
+)
+
+vault-user-capabilities "$@"
