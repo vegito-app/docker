@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.49](https://github.com/vegito-app/docker/compare/v0.0.48...v0.0.49) (2026-12-13)
+
+
+### Features
+
+* **gcloud:** ajouter des alias et une fonction pour afficher l'état de gcloud ([3f5816a](https://github.com/vegito-app/docker/commit/3f5816a7d6c3988b6605d86468cbdef39b88b5d4))
+* **gcloud:** ajouter un script pour révoquer les tokens OAuth ([6532390](https://github.com/vegito-app/docker/commit/6532390080330d8f422bba2247d1dce1fe413b32))
+
+
+### Bug Fixes
+
+* **gcloud:** enforce persistent credential permissions ([c50c4b0](https://github.com/vegito-app/docker/commit/c50c4b0095f0bbd6f8812e5c9d88d8c8c6fc311a))
+
 ### [0.0.48](https://github.com/vegito-app/docker/compare/v0.0.47...v0.0.48) (2026-12-12)
 
 
