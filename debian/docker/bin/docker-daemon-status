@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+docker info --format '{{json .}}' |
+    jq '{
+        name: .Name,
+        server_version: .ServerVersion,
+        kernel_version: .KernelVersion,
+        operating_system: .OperatingSystem,
+        architecture: .Architecture,
+        storage_driver: .Driver,
+        docker_root_dir: .DockerRootDir,
+        cgroup_driver: .CgroupDriver,
+        security_options: .SecurityOptions,
+        rootless: any((.SecurityOptions // [])[]; contains("rootless")),
+        containers_running: .ContainersRunning,
+        containers_stopped: .ContainersStopped,
+        images: .Images
+    }'

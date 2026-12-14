@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+echo "=== Identity ==="
+id
+
+echo "=== User namespace ==="
+cat /proc/self/uid_map
+cat /proc/self/gid_map
+
+echo "=== Process security ==="
+grep -E '^(Cap|Seccomp|NoNewPrivs)' /proc/self/status
+
+echo "=== Namespaces ==="
+ls -l /proc/self/ns
+
+echo "=== Docker endpoint ==="
+echo "DOCKER_HOST=${DOCKER_HOST:-unset}"
+echo "DOCKER_CONTEXT=${DOCKER_CONTEXT:-unset}"
+if command -v docker >/dev/null; then
+    docker context show || echo 'Docker context unavailable' >&2
+fi

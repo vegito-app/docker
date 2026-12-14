@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+docker-containers-inspect "$@" |
+    jq '[.[] | {
+        name,
+        user,
+        findings: [
+            (if .privileged then "PRIVILEGED" else empty end),
+            (if any(.mounts[];
+                (.source | test("/docker(-host)?\\.sock$")) or
+                (.destination | test("/docker(-host)?\\.sock$"))
+            ) then "DOCKER_SOCKET" else empty end),
+            (if .network_mode == "host" then "HOST_NETWORK" else empty end),
+            (if .pid_mode == "host" then "HOST_PID" else empty end),
+            (if .ipc_mode == "host" then "HOST_IPC" else empty end),
+            (if any(.capabilities_add[]; . == "SYS_ADMIN" or . == "CAP_SYS_ADMIN")
+                then "SYS_ADMIN" else empty end),
+            (if any(.security_opt[]; test("^seccomp[:=]unconfined$"))
+                then "SECCOMP_UNCONFINED" else empty end),
+            (if any(.mounts[]; .source == "/" or .source == "/dev")
+                then "HOST_SENSITIVE_MOUNT" else empty end)
+        ]
+    } | select(.findings | length > 0)]'

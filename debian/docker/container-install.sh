@@ -43,6 +43,23 @@ alias dbxb='docker buildx bake'
 alias dprune='docker system prune -af'
 alias dvol='docker volume ls'
 alias dnet='docker network ls'
+
+# Docker inspection and security diagnostics
+
+alias dci='docker-containers-inspect'
+alias dcs='docker-containers-security'
+alias dcp='docker-containers-privileged'
+alias dcm='docker-containers-mounts'
+alias dcr='docker-containers-resources'
+alias dcso='docker-containers-sockets'
+
+# Docker daemon and runtime diagnostics
+
+alias dds='docker-daemon-status'
+alias dss='docker-self-status'
+
+# Custom aliases
+# Add additional Docker aliases below.
 EOF
 
 container_docker_install_success=true

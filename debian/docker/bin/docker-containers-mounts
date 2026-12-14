@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Fall back to TSV when column is not installed.
+format_table() {
+    if command -v column >/dev/null; then
+        column -t -s $'\t'
+    else
+        cat
+    fi
+}
+docker-containers-inspect "$@" |
+    jq -r '
+        ["CONTAINER", "SOURCE", "DESTINATION", "MODE"],
+        (.[] | .name as $name | .mounts[] |
+            [$name, .source, .destination, (if .writable then "RW" else "RO" end)]) |
+        @tsv
+    ' | format_table

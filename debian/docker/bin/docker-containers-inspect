@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if (( $# == 0 )); then
+    ids="$(docker ps -q)"
+    if [[ -z "$ids" ]]; then
+        echo '[]'
+        exit 0
+    fi
+    mapfile -t containers <<< "$ids"
+else
+    containers=("$@")
+fi
+
+docker container inspect "${containers[@]}" |
+    jq '[.[] | {
+        name: (.Name | ltrimstr("/")),
+        image: .Config.Image,
+        user: .Config.User,
+        privileged: .HostConfig.Privileged,
+        capabilities_add: (.HostConfig.CapAdd // []),
+        capabilities_drop: (.HostConfig.CapDrop // []),
+        security_opt: (.HostConfig.SecurityOpt // []),
+        pid_mode: .HostConfig.PidMode,
+        ipc_mode: .HostConfig.IpcMode,
+        userns_mode: .HostConfig.UsernsMode,
+        network_mode: .HostConfig.NetworkMode,
+        readonly_rootfs: .HostConfig.ReadonlyRootfs,
+        devices: (.HostConfig.Devices // []),
+        device_requests: (.HostConfig.DeviceRequests // []),
+        mounts: [(.Mounts // [])[] | {
+            type: .Type,
+            source: .Source,
+            destination: .Destination,
+            writable: .RW
+        }]
+    }]'
