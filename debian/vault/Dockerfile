@@ -13,32 +13,22 @@ RUN apt-get update \
 ENV VAULT=vault 
 ENV VAULT_ADDR=https://vault.vegito.app 
 
-ARG non_root_user=vault
-ARG uid=1000
-ARG gid=1000
+# Preserve the non-root identity inherited from the parent image.
+USER ${NON_ROOT_USER}
 
-# 👤 Rename non root user
-RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
-    && groupmod -n ${non_root_user} ${NON_ROOT_USER} \
-    && \
-    echo "${non_root_user}:${non_root_user}" | chpasswd && \
-    adduser ${non_root_user} sudo && \
-    echo "${non_root_user} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${non_root_user} && \
-    chmod 0440 /etc/sudoers.d/${non_root_user}
-
-RUN ln -sf /usr/bin/bash /usr/bin/sh
-
-USER ${non_root_user}    
-
-ENV NON_ROOT_USER=${non_root_user}
+ENV HOME=${NON_ROOT_HOME}
 
 WORKDIR ${NON_ROOT_HOME}
 
-# RUN mkdir -p ${NON_ROOT_HOME}/.cache
+ARG uid=1000
+ARG gid=1000
 
-# RUN test "$(stat -c '%u:%g' "${NON_ROOT_HOME}/.cache")" \
-#     = "${uid}:${gid}" \
-#     && test -w "${NON_ROOT_HOME}/.cache"
+RUN test "$(id -u)" = "${uid}" \
+    && test "$(id -g)" = "${gid}" \
+    && test "$(getent passwd "$(id -u)" | cut -d: -f6)" = "${NON_ROOT_HOME}" \
+    && test "$HOME" = "${NON_ROOT_HOME}" \
+    && test -w "${NON_ROOT_HOME}" \
+    && test -x "${NON_ROOT_HOME}"
 
 COPY container/entrypoint.sh /usr/local/bin/vault-container-entrypoint.sh
 COPY container/install.sh /usr/local/bin/vault-container-install.sh
