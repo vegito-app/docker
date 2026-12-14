@@ -10,14 +10,6 @@ trap 'echo "Exited with code $?."' EXIT
 local_container_cache=${CONTAINER_CACHE:-${LOCAL_WORKSPACE:-${PWD}}/.containers/project}
 mkdir -p $local_container_cache
 
-
-# EMACS local configuration persistence
-# This allows you to persist your emacs configuration across container rebuilds.
-EMACS_DIR=${HOME}/.emacs.d
-[ -d $EMACS_DIR ] && mv $EMACS_DIR ${EMACS_DIR}_back
-mkdir -p ${local_container_cache}/emacs
-ln -sfn ${local_container_cache}/emacs $EMACS_DIR
-
 local_builder_image=europe-west1-docker.pkg.dev/moov-dev-439608/docker-repository-public/vegito-local:builder-latest
 
 mkdir -p ~/.config
