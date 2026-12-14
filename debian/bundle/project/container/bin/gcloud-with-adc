@@ -1,0 +1,18 @@
+#!/bin/bash
+
+set -euo pipefail
+
+adc_file="${GOOGLE_APPLICATION_CREDENTIALS:-${CLOUDSDK_CONFIG:-$HOME/.config/gcloud}/application_default_credentials.json}"
+
+if [[ ! -r "$adc_file" ]]; then
+    echo "No readable ADC file found." >&2
+    exit 1
+fi
+
+export CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE="$adc_file"
+
+# Avoid an additional CLI impersonation.
+unset CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT
+unset CLOUDSDK_AUTH_ACCESS_TOKEN
+
+exec gcloud "$@"

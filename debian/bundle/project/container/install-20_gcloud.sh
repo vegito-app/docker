@@ -93,4 +93,6 @@ alias gcac='gcloud-adc-check'
 alias gcar='gcloud auth application-default revoke'
 
 alias gcs='gcloud-status'
+
+alias gcadc='gcloud-with-adc'
 EOF
