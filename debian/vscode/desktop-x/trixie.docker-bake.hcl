@@ -49,7 +49,7 @@ group "vegito-trixie-debian-vscode-desktop-x-golang-ai-dockerd-ci" {
 target "vegito-trixie-debian-vscode-desktop-x-golang-ai-dockerd-version-ci" {
   inherits = ["vegito-trixie-debian-vscode-base"]
   contexts = {
-    debian = "target:vegito-trixie-debian-golang-ai-dockerd-version-ci"
+    debian = "target:vegito-trixie-debian-golang-ai-dockerd-desktop-x-version-ci"
   }
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_DESKTOP_X_GOLANG_AI_DOCKERD_IMAGE_VERSION,
@@ -76,7 +76,7 @@ target "vegito-trixie-debian-vscode-desktop-x-golang-ai-dockerd-version-ci" {
 target "vegito-trixie-debian-vscode-desktop-x-golang-ai-dockerd-latest-ci" {
   inherits = ["vegito-trixie-debian-vscode-base"]
   contexts = {
-    debian = "target:vegito-trixie-debian-golang-ai-dockerd-latest-ci"
+    debian = "target:vegito-trixie-debian-golang-ai-dockerd-desktop-x-latest-ci"
   }
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_DESKTOP_X_GOLANG_AI_DOCKERD_IMAGE_LATEST,
@@ -110,7 +110,7 @@ target "vegito-trixie-debian-vscode-desktop-x-golang-ai-dockerd" {
 
   inherits = ["vegito-trixie-debian-vscode-base"]
   contexts = {
-    debian = "target:vegito-trixie-debian-golang-ai-dockerd-version-ci"
+    debian = "target:vegito-trixie-debian-golang-ai-dockerd-desktop-x"
   }
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_DESKTOP_X_GOLANG_AI_DOCKERD_IMAGE_LATEST,

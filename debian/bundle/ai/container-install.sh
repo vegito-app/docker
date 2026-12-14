@@ -2,17 +2,18 @@
 
 set -euo pipefail
 
-container_ai_install_success=false
-# 🧹 Function called at the end of the script to check for success
 check_success() {
-    if [ $container_ai_install_success = true ]; then
+    local rc=$?
+
+    if (( rc == 0 )); then
         echo "♻️ AI container installed successfully."
     else
-        echo "❌ AI container installation failed."
+        echo "❌ AI container installation failed (exit code: $rc)." >&2
     fi
+
+    exit "$rc"
 }
 
-# 🚨 Register cleanup function to run on script exit
 trap check_success EXIT
 
 AI_WORKSPACES=${AI_WORKSPACES:-/workspaces/ai}
@@ -86,5 +87,3 @@ alias oll='ollama'
 alias ollps='ollama ps'
 alias ollls='ollama list'
 EOF
-
-container_ai_install_success=true

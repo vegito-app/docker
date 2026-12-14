@@ -159,7 +159,7 @@ group "vegito-local-ci" {
 group "vegito-ai-nestor-ci" {
   targets = [
     "vegito-trixie-debian-project-golang-ai-dockerd-ci",
-    "vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd-ci",
+    "vegito-trixie-debian-project-obs-vscode-desktop-x-golang-ai-dockerd-ci",
   ]
 }
 

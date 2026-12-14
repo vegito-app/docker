@@ -148,6 +148,7 @@ VEGITO_DOCKER_DEBIAN_BUNDLE_PROJECT_BUILDX_BAKE_TARGETS ?= \
 
 VEGITO_DOCKER_DEBIAN_VSCODE_BUILDX_BAKE_TARGETS ?= \
  ai \
+ desktop-x \
  golang
 
 VEGITO_DOCKER_DEBIAN_GOLANG_BUILDX_BAKE_TARGETS ?= \
@@ -165,7 +166,7 @@ VEGITO_DOCKER_DEBIAN_BUILDX_BAKE_TARGETS ?= \
   debian-project-golang-desktop-x \
   debian-project-golang-docker \
   debian-project-golang-docker-desktop-x \
-  debian-project-obs-vscode-golang-ai-dockerd \
+  debian-project-obs-vscode-desktop-x-golang-ai-dockerd \
   debian-project-terraform-golang-docker \
   debian-vscode-golang-ai-dockerd \
   debian-golang-ai-dockerd \
