@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.55](https://github.com/vegito-app/docker/compare/v0.0.54...v0.0.55) (2026-12-14)
+
+
+### Features
+
+* **docker:** améliorer la gestion des erreurs et ajouter des variables pour le projet obs-vscode-desktop-x-golang-ai-dockerd ([7f0ac97](https://github.com/vegito-app/docker/commit/7f0ac97087a1bb606edd0407c56abdde21838d17))
+
 ### [0.0.54](https://github.com/vegito-app/docker/compare/v0.0.53...v0.0.54) (2026-12-14)
 
 
