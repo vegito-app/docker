@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.53](https://github.com/vegito-app/docker/compare/v0.0.52...v0.0.53) (2026-12-14)
+
+
+### Features
+
+* **docker:** ajouter des scripts de gestion des identifiants et des rôles pour Vault ([7362b4d](https://github.com/vegito-app/docker/commit/7362b4dc2cf5e948569cead2bc60d13d033dfdbd))
+* **docker:** ajouter des scripts pour inspecter et gérer les conteneurs Docker ([883bf55](https://github.com/vegito-app/docker/commit/883bf554350321af03d571af3c35dfd5e2632c32))
+* **docker:** ajouter un groupe cible pour le projet Vault avec Golang ([ab4b8ea](https://github.com/vegito-app/docker/commit/ab4b8ea5a083c903ee64812725db75b34d979811))
+
 ### [0.0.52](https://github.com/vegito-app/docker/compare/v0.0.51...v0.0.52) (2026-12-13)
 
 
