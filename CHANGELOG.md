@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.54](https://github.com/vegito-app/docker/compare/v0.0.53...v0.0.54) (2026-12-14)
+
+
+### Features
+
+* **docker:** ajouter un script gcloud-with-adc et un alias dans le script d'installation ([5a4d733](https://github.com/vegito-app/docker/commit/5a4d73343a15467113e916c758ef12f3cc217c44))
+
 ### [0.0.53](https://github.com/vegito-app/docker/compare/v0.0.52...v0.0.53) (2026-12-14)
 
 
