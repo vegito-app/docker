@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.56](https://github.com/vegito-app/docker/compare/v0.0.55...v0.0.56) (2026-12-15)
+
+
+### Features
+
+* **docker:** ajouter des scripts et des variables pour la gestion des helpers Docker ([3726e31](https://github.com/vegito-app/docker/commit/3726e310f3268dd0a6c665a66a061063f1999d50))
+* **docker:** ajouter la configuration Buildx et les variables de dépôt Docker ([ff651c8](https://github.com/vegito-app/docker/commit/ff651c80eb41236449a2adb2df68ac4835afbb78))
+* **docker:** ajouter un script pour mettre à jour les helpers Docker dans les runners GitHub Actions ([7e75a4b](https://github.com/vegito-app/docker/commit/7e75a4bff0c4cd1ab09f38aaead7ab9ca20c62a1))
+* **docker:** refactor les variables de projet et améliorer la vérification des doublons dans les déclarations Docker ([6343bdc](https://github.com/vegito-app/docker/commit/6343bdc53b871d4650d0f56044bd383dce2597df))
+* **docker:** réorganiser les variables d'environnement et améliorer la configuration du SDK Cloud et de Docker ([7dbea9b](https://github.com/vegito-app/docker/commit/7dbea9bb8942fe5e352d5332d81d62effe7e087a))
+
 ### [0.0.55](https://github.com/vegito-app/docker/compare/v0.0.54...v0.0.55) (2026-12-14)
 
 
