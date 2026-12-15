@@ -71,6 +71,20 @@ jobs:
       VEGITO_PROJECT_NAME: vegito-${{ inputs.environment }}-${{ github.ref_name }}-${{ github.run_id }}
       VEGITO_PROJECT_USER: gha-${{ github.run_id }}-${{ inputs.environment }}
       VERSION: ${{ inputs.version }}
+      # Buildx infrastructure configuration
+      VEGITO_DOCKER_BUILDX_NAME: ${{ vars.VEGITO_DOCKER_BUILDX_NAME || 'vegito-project-builder' }}
+      VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME }}
+      VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
+      VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER || 'false' }}
+      VEGITO_DOCKER_BUILDX_NATIVE_DNS: ${{ vars.VEGITO_DOCKER_BUILDX_NATIVE_DNS }}
+
+      # Docker repositories
+      VEGITO_DOCKER_PRIVATE_REPOSITORY: ${{ vars.VEGITO_DOCKER_PRIVATE_REPOSITORY }}
+      VEGITO_DOCKER_CACHE_REPOSITORY: ${{ vars.VEGITO_DOCKER_CACHE_REPOSITORY }}
+      VEGITO_DOCKER_HUB_REPOSITORY: ${{ vars.VEGITO_DOCKER_HUB_REPOSITORY }}
+
+      # Build configuration
+      USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -140,19 +154,28 @@ jobs:
           echo "VEGITO_RELEASE_BUCKET=${{ steps.resolve_bucket.outputs.bucket }}/${{ inputs.release_bucket_prefix }}" >> $GITHUB_ENV
 
       - name: Configure Docker
-        env: 
-          VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
         run: |
+          set -euo pipefail
+
+          env | sort | grep '^VEGITO_DOCKER_BUILDX_'
+
           make docker-buildx-setup
-      - name: Configure Cloud SDK and Docker
-        env: 
-          USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
-          VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
-          VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER }}
+
+          BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
+          NODE="${VEGITO_DOCKER_BUILDX_NATIVE_NODE:-${BUILDER}0}"
+
+          docker buildx inspect "$BUILDER"
+
+          docker exec "buildx_buildkit_${NODE}" \
+            cat /etc/resolv.conf
+
+      - name: Build and Push Docker Images
+        env:
           VEGITO_DOCKERHUB_PAT: ${{ secrets.VEGITO_DOCKERHUB_PAT }}
           VEGITO_DOCKERHUB_USERNAME: ${{ secrets.VEGITO_DOCKERHUB_USERNAME }}
         run: |
-          set -o pipefail
+          set -euo pipefail
+
           make images-ci 2>&1 | tee images-build.log
 
       - name: Upload images-build.log to GCS
