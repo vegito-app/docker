@@ -60,20 +60,17 @@ jobs:
     runs-on: self-hosted
     environment: ${{ inputs.environment }}
     env:
-      VEGITO_PROJECT_NAME: vegito-${{ inputs.environment }}-${{ github.ref_name }}-${{ github.run_id }}
-      VEGITO_PROJECT_USER: gha-${{ github.run_id }}-${{ inputs.environment }}
-      VERSION: ${{ inputs.version }}
       GOOGLE_CLOUD_PROJECT_ID: ${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}
       GOOGLE_CLOUD_SERVICE_ACCOUNT_EMAIL: github-actions-main@${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}.iam.gserviceaccount.com
       GOOGLE_CLOUD_WORKLOAD_IDENTITY_PROVIDER: projects/${{ secrets.GOOGLE_CLOUD_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/${{ vars.WORKLOAD_IDENTITY_POOL_ID }}/providers/${{ vars.WORKLOAD_IDENTITY_PROVIDER_ID }}
-      USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
-      VEGITO_DOCKERHUB_PAT: ${{ secrets.VEGITO_DOCKERHUB_PAT }}
-      VEGITO_DOCKERHUB_USERNAME: ${{ secrets.VEGITO_DOCKERHUB_USERNAME }}
       VEGITO_APP_RELEASE_TARGETS: ${{ vars.VEGITO_APP_RELEASE_TARGETS }}
-      VEGITO_IMAGES_CI_RELEASE_TARGET: ${{ vars.VEGITO_IMAGES_CI_RELEASE_TARGET }}
-      VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER }}
-      VEGITO_DOCKER_REGISTRIES: ${{ vars.VEGITO_DOCKER_REGISTRIES }}
+      VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS: ${{ inputs.docker_images_build_groups }}
       VEGITO_DOCKER_PUBLIC_REPOSITORY: ${{ inputs.docker_public_repository }}
+      VEGITO_DOCKER_REGISTRIES: ${{ vars.VEGITO_DOCKER_REGISTRIES }}
+      VEGITO_IMAGES_CI_RELEASE_TARGET: ${{ vars.VEGITO_IMAGES_CI_RELEASE_TARGET }}
+      VEGITO_PROJECT_NAME: vegito-${{ inputs.environment }}-${{ github.ref_name }}-${{ github.run_id }}
+      VEGITO_PROJECT_USER: gha-${{ github.run_id }}-${{ inputs.environment }}
+      VERSION: ${{ inputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -147,11 +144,13 @@ jobs:
           VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
         run: |
           make docker-buildx-setup
-
-      - name: Build Docker image
-        env:
-          VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS: ${{ inputs.docker_images_build_groups }}
-          VERSION: ${{ inputs.version }}
+      - name: Configure Cloud SDK and Docker
+        env: 
+          USE_REGISTRY_CACHE: ${{ inputs.use_registry_cache }}
+          VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT }}
+          VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER: ${{ vars.VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER }}
+          VEGITO_DOCKERHUB_PAT: ${{ secrets.VEGITO_DOCKERHUB_PAT }}
+          VEGITO_DOCKERHUB_USERNAME: ${{ secrets.VEGITO_DOCKERHUB_USERNAME }}
         run: |
           set -o pipefail
           make images-ci 2>&1 | tee images-build.log
