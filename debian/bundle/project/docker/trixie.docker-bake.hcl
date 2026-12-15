@@ -146,18 +146,6 @@ target "vegito-trixie-debian-project-docker-latest-ci" {
   platforms = platforms
 }
 
-target "vegito-trixie-debian-project-docker-desktop-x" {
-  inherits = ["vegito-trixie-debian-project"]
-  contexts = {
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_VERSION}"
-    debian        = "target:vegito-trixie-debian-docker-desktop-x"
-  }
-  tags = [
-    VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_DESKTOP_X_IMAGE_VERSION,
-    VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_DESKTOP_X_IMAGE_LATEST,
-  ]
-}
-
 target "vegito-trixie-debian-project-docker" {
   inherits = ["vegito-trixie-debian-project-base"]
   contexts = {
@@ -394,34 +382,4 @@ target "vegito-trixie-debian-project-docker-desktop-x" {
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_TERRAFORM_IMAGE_VERSION,
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_TERRAFORM_IMAGE_LATEST,
   ]
-}
-
-target "vegito-trixie-debian-project-docker" {
-  inherits = ["vegito-trixie-debian-project-base"]
-  contexts = {
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_VERSION}"
-    debian        = "target:vegito-trixie-debian-docker"
-  }
-  tags = [
-    VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_LATEST,
-    VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_VERSION
-  ]
-  cache-from = concat(
-    USE_REGISTRY_CACHE ? [
-      "type=registry,ref=${VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_REGISTRY_CACHE}",
-      "type=registry,ref=${VEGITO_DOCKER_TRIXIE_DEBIAN_IMAGE_REGISTRY_CACHE}"
-    ] : [],
-    ENABLE_LOCAL_CACHE ? [
-      VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ_LATEST
-    ] : [],
-    [
-      VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_LATEST,
-      VEGITO_DOCKER_TRIXIE_DEBIAN_IMAGE_LATEST
-    ]
-  )
-  cache-to = concat(
-    ENABLE_LOCAL_CACHE ? [
-      VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_DOCKER_IMAGE_DOCKER_BUILDX_CACHE_WRITE_LATEST,
-    ] : []
-  )
 }

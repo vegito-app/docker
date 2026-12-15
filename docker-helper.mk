@@ -89,11 +89,17 @@ vegito-docker-check-buildx-bake-duplicates: $(BUILDX_BAKE_DAG_ITEMS:%=check-buil
 .PHONY: vegito-docker-check-buildx-bake-duplicates
 
 $(BUILDX_BAKE_DAG_ITEMS:%=check-buildx-bake-duplicates-%):
-	@git grep -h '^$(@:check-buildx-bake-duplicates-%=%) "' -- '*docker-bake.hcl' \
-	  | sed 's/.*$(@:check-buildx-bake-duplicates-%=%) "//' \
-	  | sed 's/".*//' \
-	  | sort \
-	  | uniq -d
+	@kind="$(@:check-buildx-bake-duplicates-%=%)"; \
+	echo "=== Duplicate $$kind declarations ==="; \
+	git grep -h "^$$kind \"" -- '*docker-bake.hcl' \
+	| sed "s/^$$kind \"//" \
+	| sed 's/".*//' \
+	| sort \
+	| uniq -d \
+	| while IFS= read -r name; do \
+		printf '\n%s\n' "$$name"; \
+		git grep -nF "$$kind \"$$name\"" -- '*docker-bake.hcl'; \
+	done
 .PHONY: $(BUILDX_BAKE_DAG_ITEMS:%=check-buildx-bake-duplicates-%)
 
 VEGITO_DOCKER_HELPERS_REQUIRED ?= \
