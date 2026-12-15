@@ -67,7 +67,7 @@ devcontainer: devcontainer-vscode
 devcontainer-codespaces: devcontainer-vscode-codespaces
 .PHONY: devcontainer-codespaces
 
-docker-tags-md-ci: vegito-docker-build-tags-list-ci-md
+docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
 .PHONY: docker-tags-md-ci
 
 docker-login: vegito-docker-login

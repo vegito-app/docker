@@ -4,11 +4,25 @@ export VEGITO_DOCKER_ALPINE_DIR ?= $(VEGITO_DOCKER_DIR)/alpine
 export VEGITO_DOCKER_DEBIAN_DIR ?= $(VEGITO_DOCKER_DIR)/debian
 export VEGITO_DOCKER_IO_DIR     ?= $(VEGITO_DOCKER_DIR)/docker.io
 
+# Custom values: gcr, dockerhub, lab (space separed)
+export VEGITO_DOCKER_REGISTRIES ?= lab
+
 include $(VEGITO_DOCKER_DIR)/lab.mk
 include $(VEGITO_DOCKER_DIR)/docker.io/docker.mk
 
+# Always use helpers from the current source checkout.
+VEGITO_DOCKER_HELPER_INSTALL_DIR := $(VEGITO_DOCKER_DIR)/debian/docker/bin
+
+export VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= \
+	$(VEGITO_DOCKER_DIR)/buildkitd-arm64.toml
+
+export VEGITO_DOCKER_BUILDX_NAME ?= vegito-project-builder
+
+include $(VEGITO_DOCKER_DIR)/docker-helper.mk
+
 VEGITO_DOCKER_BUILDX_BAKE ?= \
 	docker buildx bake \
+	--builder $(VEGITO_DOCKER_BUILDX_NAME) \
 	-f $(VEGITO_DOCKER_DIR)/docker-bake.hcl \
 	-f $(VEGITO_DOCKER_IO_DIR)/docker-bake.hcl \
 	$(VEGITO_DOCKER_IO_HUB_BUILDX_BAKE_TARGETS:%=-f $(VEGITO_DOCKER_IO_DIR)/%.docker-bake.hcl) \
@@ -19,8 +33,6 @@ VEGITO_DOCKER_BUILDX_BAKE ?= \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/docker/dockerd/trixie.docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/vault/docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/vault/trixie.docker-bake.hcl \
-	-f $(VEGITO_DOCKER_DEBIAN_DIR)/terraform/docker-bake.hcl \
-	-f $(VEGITO_DOCKER_DEBIAN_DIR)/terraform/trixie.docker-bake.hcl \
 	$(VEGITO_DOCKER_DEBIAN_BUNDLE_BUILDX_BAKE_TARGETS:%=-f $(VEGITO_DOCKER_DEBIAN_DIR)/bundle/%/docker-bake.hcl) \
 	$(VEGITO_DOCKER_DEBIAN_BUNDLE_BUILDX_BAKE_TARGETS:%=-f $(VEGITO_DOCKER_DEBIAN_DIR)/bundle/%/trixie.docker-bake.hcl) \
 	$(VEGITO_DOCKER_DEBIAN_BUNDLE_PROJECT_BUILDX_BAKE_TARGETS:%=-f $(VEGITO_DOCKER_DEBIAN_DIR)/bundle/project/%/docker-bake.hcl) \
@@ -36,15 +48,12 @@ docker-buildx-bake-target-keys-graph:
 	$(VEGITO_DOCKER_BUILDX_BAKE) --print vegito-trixie-debian-project-obs-vscode-golang-ai-dockerd  
 .PHONY: docker-buildx-bake-target-keys-graph
 
-vegito-gcr-docker-login: gcloud-auth-docker
+vegito-docker-gcr-login: gcloud-auth-docker
 	@echo "Logging into $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)"
 	@docker login $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)
-.PHONY: vegito-gcr-docker-login
+.PHONY: vegito-docker-gcr-login
 
-# Custom values: gcr, dockerhub, ... (space separed)
-VEGITO_DOCKER_REGISTRIES ?= lab
-
-vegito-docker-login: $(VEGITO_DOCKER_REGISTRIES:%=vegito-%-docker-login)
+vegito-docker-login: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-%-login)
 	@echo "🔐 Logged into: $(VEGITO_DOCKER_REGISTRIES)"
 .PHONY: vegito-docker-login
 
@@ -106,17 +115,16 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci):
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-group-tags-list-ci=%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
 
-vegito-docker-build-tags-list-ci-md:
-	@echo "### 🐳 Docker Images Built (excluding latest):"
-	@set -e; for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
-	  echo "#### Group: '$$group'" ; \
-	 $(MAKE) $$group-docker-group-tags-list-ci \
-	 | grep -vE 'latest$$' \
-	 | grep -v 'make\[1\]\:' \
-	 | sed 's/^/- /' || echo "_no tags for group '$$group'_" ; \
-	  echo "" ; \
+vegito-docker-buildx-tags-list-ci-md:
+	@echo "### 🐳 Docker Release Image Tags (excluding latest):"
+	@set -e; \
+	for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
+	  echo "#### Group: '$$group'"; \
+	  json="$$( $(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" )" || exit 1; \
+	  printf '%s\n' "$$json" | jq -r '[.target[] | .tags[]? | select(endswith("latest") | not)] | unique | if length == 0 then "_no versioned tags_" else .[] | "- " + . end'; \
+	  echo ""; \
 	done
-.PHONY: vegito-docker-build-tags-list-ci-md
+.PHONY: vegito-docker-buildx-tags-list-ci-md
 
 VEGITO_DOCKER_DEBIAN_DIR ?= $(VEGITO_DOCKER_DIR)/debian
 
@@ -233,23 +241,6 @@ vegito-docker-images-release-ci:
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --push release-ci
 .PHONY: vegito-docker-images-release-ci
 
-VEGITO_DOCKER_BUILDX_NAME ?= vegito-project-builder
-VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME ?= mac-arm
-
-VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT ?= tcp://arm-builder:2375
-
-# Ajout d'un context docker distant pour le Mac
-vegito-docker-context-arm:
-	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
-	@docker context inspect $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
-	docker context create $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) --docker "host=$(VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT)"
-.PHONY: vegito-docker-context-arm
-
-vegito-docker-context-arm-rm:
-	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
-	@docker context rm $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) || true
-.PHONY: vegito-docker-context-arm-rm
-
 vegito-docker-clean-all:
 	@$(MAKE) -j \
 	  vegito-docker-clean \
@@ -257,92 +248,3 @@ vegito-docker-clean-all:
 	  vegito-docker-buildx-cache-clean
 .PHONY: vegito-docker-clean-all
  
-VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER ?= false
-
-ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
-VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS += memory=20g
-endif
-
-# Force the local Docker gateway DNS for the native BuildKit daemon.
-# This avoids inheriting the LAN DHCP DNS, which cannot resolve Vegito registries.
-VEGITO_DOCKER_BUILDX_NATIVE_DNS ?= 172.16.0.1
-
-vegito-docker-buildx-configure-dns:
-	@echo "🔧 Configuring native BuildKit DNS: $(VEGITO_DOCKER_BUILDX_NATIVE_DNS)"
-	@docker --context default exec \
-		buildx_buildkit_$(VEGITO_DOCKER_BUILDX_NAME)0 \
-		sh -c 'printf "nameserver %s\n" "$(VEGITO_DOCKER_BUILDX_NATIVE_DNS)" > /etc/resolv.conf'
-.PHONY: vegito-docker-buildx-configure-dns
-
-vegito-docker-buildx-setup:
-	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
-	docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
-	  docker context use default && \
-	  docker buildx create \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    --driver docker-container \
-	    --use \
-	    --platform linux/amd64 \
-	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
-	}
-	$(MAKE) vegito-docker-context-arm
-	docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) | grep $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
-	  docker buildx create \
-	    --append \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-		--buildkitd-config buildkitd-arm64.toml \
-	    --platform linux/arm64 \
-	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)
-else
-	docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
-	  docker context use default && \
-	  docker buildx create \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    --driver docker-container \
-		--driver-opt memory=8g \
-		--buildkitd-config buildkitd-arm64.toml \
-	    --use \
-	    --platform linux/arm64 \
-	    --platform linux/amd64 \
-	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
-	}
-	@docker run --privileged --rm tonistiigi/binfmt --install all
-endif
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) --bootstrap
-	@$(MAKE) vegito-docker-buildx-configure-dns
-.PHONY: vegito-docker-buildx-setup
-
-vegito-docker-buildx-rm:
-	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-	@-docker buildx rm $(VEGITO_DOCKER_BUILDX_NAME)
-.PHONY: vegito-docker-buildx-rm
-
-vegito-docker-buildx-clean:
-	@echo "🧹 Cleaning up Docker Buildx cache..."
-	@docker buildx prune --all --force
-.PHONY: vegito-docker-buildx-clean
-
-vegito-docker-buildx-cache-clean: 
-	@echo "🧹 Cleaning up Docker Buildx cache..."
-	@bash -c '\
-	  for i in $$(find . -name "vegito-docker-buildx-cache" -type d) ; do \
-	    echo $$i ; \
-	    echo Removing $$(du -sh $$i) ; \
-		rm -rf $$i ; \
-	  done \
-	'
-.PHONY: vegito-docker-buildx-cache-clean
-
-BUILDX_BAKE_DAG_ITEMS ?= target group variable
-
-vegito-docker-check-buildx-bake-duplicates: $(BUILDX_BAKE_DAG_ITEMS:%=check-buildx-bake-duplicates-%)
-.PHONY: check-buildx-bake-duplicates
-
-$(BUILDX_BAKE_DAG_ITEMS:%=check-buildx-bake-duplicates-%):
-	grep -R '^$(@:check-buildx-bake-duplicates-%=%) "' . \
-	  | sed 's/.*$(@:check-buildx-bake-duplicates-%=%) "//' \
-	  | sed 's/".*//' \
-	  | sort \
-	  | uniq -d
-.PHONY: vegito-docker-check-buildx-bake-duplicates-targets
