@@ -5,7 +5,7 @@ BUILDER="${VEGITO_DOCKER_BUILDX_NAME:-vegito-project-builder}"
 CONTEXT="${VEGITO_DOCKER_CONTEXT:-default}"
 ARM_CONTEXT="${VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME:-${BUILDER}-arm}"
 NATIVE_NODE="${VEGITO_DOCKER_BUILDX_NATIVE_NODE:-${BUILDER}0}"
-ARM_NODE="${VEGITO_DOCKER_BUILDX_ARM_NODE:-${BUILDER}-arm}"
+ARM_NODE="${VEGITO_DOCKER_BUILDX_ARM_NODE:-${BUILDER}1}"
 ARM_ENABLED="${VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER:-false}"
 CONFIG_DIR="${VEGITO_DOCKER_CONFIG_DIR:-/usr/local/share/vegito/docker}"
 NATIVE_CONFIG="${VEGITO_DOCKER_BUILDKITD_CONFIG:-}"
@@ -35,26 +35,130 @@ for opt in "${driver_opts[@]}"; do
     args+=(--driver-opt "$opt")
 done
 if [[ $has_memory == false ]]; then args+=(--driver-opt "memory=$MEMORY"); fi
+
+# Validate the local Docker daemon.
 docker --context "$CONTEXT" info >/dev/null
-if [[ $ARM_ENABLED == false && $INSTALL_BINFMT == true ]]; then docker-binfmt-setup; fi
-if ! docker buildx inspect "$BUILDER" >/dev/null 2>&1; then
-    create=(--name "$BUILDER" --node "$NATIVE_NODE" --driver docker-container --platform "$PLATFORMS" "${args[@]}")
-    if [[ -n $NATIVE_CONFIG ]]; then create+=(--buildkitd-config "$NATIVE_CONFIG"); fi
-    docker buildx create "${create[@]}" "$CONTEXT"
-fi
-# Existing builders are not destroyed or silently reconfigured.
+
+# Validate the remote ARM daemon before modifying the builder.
 if [[ $ARM_ENABLED == true ]]; then
     docker-context-arm
+
+    arm_arch=$(
+        docker --context "$ARM_CONTEXT" info \
+            --format '{{.Architecture}}'
+    )
+
+    case "$arm_arch" in
+        arm64|aarch64)
+            echo "Native ARM64 daemon available: $ARM_CONTEXT"
+            ;;
+        *)
+            echo "ERROR: Expected ARM64 daemon, got $arm_arch" >&2
+            exit 1
+            ;;
+    esac
+fi
+
+if [[ $ARM_ENABLED == false && $INSTALL_BINFMT == true ]]; then
+    docker-binfmt-setup
+fi
+
+# Create the native node if the builder does not exist.
+if ! docker buildx inspect "$BUILDER" >/dev/null 2>&1; then
+    create=(
+        --name "$BUILDER"
+        --node "$NATIVE_NODE"
+        --driver docker-container
+        --platform "$PLATFORMS"
+        "${args[@]}"
+    )
+
+    if [[ -n $NATIVE_CONFIG ]]; then
+        create+=(--buildkitd-config "$NATIVE_CONFIG")
+    fi
+
+    docker buildx create "${create[@]}" "$CONTEXT"
+fi
+
+# Add the ARM node only when its expected identity is absent.
+if [[ $ARM_ENABLED == true ]]; then
     info=$(docker buildx inspect "$BUILDER")
-    if ! awk -v node="$ARM_NODE" -v context="$ARM_CONTEXT" '
-        $1=="Name:" && $2==node {found=1}
-        $1=="Endpoint:" && $2==context {found=1}
-        END {exit !found}' <<< "$info"; then
-        create=(--append --name "$BUILDER" --node "$ARM_NODE" --platform linux/arm64)
-        if [[ -n $ARM_CONFIG ]]; then create+=(--buildkitd-config "$ARM_CONFIG"); fi
+
+    if ! awk -v node="$ARM_NODE" '
+        $1 == "Name:" && $2 == node { found=1 }
+        END { exit !found }
+    ' <<< "$info"; then
+
+        create=(
+            --append
+            --name "$BUILDER"
+            --node "$ARM_NODE"
+            --platform linux/arm64
+        )
+
+        if [[ -n $ARM_CONFIG ]]; then
+            create+=(--buildkitd-config "$ARM_CONFIG")
+        fi
+
         docker buildx create "${create[@]}" "$ARM_CONTEXT"
     fi
 fi
+
 docker buildx use "$BUILDER"
-docker buildx inspect "$BUILDER" --bootstrap
+
+info=$(docker buildx inspect "$BUILDER" --bootstrap)
+printf '%s\n' "$info"
+
+# Validate the expected topology and explicit platform assignments.
+if [[ $ARM_ENABLED == true ]]; then
+    if ! awk \
+        -v native="$NATIVE_NODE" \
+        -v arm="$ARM_NODE" \
+        -v context="$ARM_CONTEXT" '
+        /^Nodes:/ { nodes=1; next }
+
+        nodes && $1 == "Name:" {
+            node=$2
+            count++
+        }
+
+        nodes && $1 == "Endpoint:" && node == arm {
+            arm_endpoint=($2 == context)
+        }
+
+        nodes && $1 == "Status:" {
+            if (node == native) native_running=($2 == "running")
+            if (node == arm) arm_running=($2 == "running")
+        }
+
+        nodes && $1 == "Platforms:" {
+            if (node == native) {
+                native_platform=($0 ~ /linux\/amd64\*/)
+                native_arm=($0 ~ /linux\/arm64\*/)
+            }
+
+            if (node == arm) {
+                arm_platform=($0 ~ /linux\/arm64\*/)
+                arm_amd=($0 ~ /linux\/amd64\*/)
+            }
+        }
+
+        END {
+            exit !(count == 2 &&
+                   native_running &&
+                   arm_running &&
+                   arm_endpoint &&
+                   native_platform &&
+                   arm_platform &&
+                   !native_arm &&
+                   !arm_amd)
+        }
+    ' <<< "$info"; then
+        echo "ERROR: Unexpected multi-node Buildx topology." >&2
+        echo "Expected native AMD64 and native ARM64 nodes." >&2
+        echo "Inspect and repair the existing builder before building." >&2
+        exit 1
+    fi
+fi
+
 docker-buildx-configure-dns
