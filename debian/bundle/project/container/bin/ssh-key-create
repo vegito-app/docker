@@ -1,0 +1,58 @@
+#!/bin/bash
+
+set -euo pipefail
+
+SSH_DIR="${HOME}/.ssh"
+
+key_comment="${1:-$(id -un)@$(hostname)}"
+key_name="${2:-id_ed25519}"
+
+if [[ ! "${key_name}" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    echo "Invalid SSH key name: ${key_name}" >&2
+    exit 1
+fi
+
+key_path="${SSH_DIR}/${key_name}"
+
+umask 077
+
+mkdir -p "${SSH_DIR}"
+chmod 700 "${SSH_DIR}"
+
+# Never overwrite an existing identity.
+if [[ -e "${key_path}" || -L "${key_path}" ||
+      -e "${key_path}.pub" || -L "${key_path}.pub" ]]; then
+
+    echo "SSH identity already exists: ${key_path}" >&2
+    echo "Use ssh-key-public ${key_name} to display its public key." >&2
+
+    exit 1
+
+fi
+
+ssh-keygen \
+    -q \
+    -t ed25519 \
+    -N "" \
+    -C "${key_comment}" \
+    -f "${key_path}"
+
+chmod 600 "${key_path}"
+chmod 644 "${key_path}.pub"
+
+echo "🔑 SSH identity created successfully"
+echo "   Identity: ${key_comment}"
+echo "   Private key: ${key_path}"
+echo "   Storage: $(realpath "${key_path}")"
+
+echo
+echo "Fingerprint:"
+ssh-keygen -lf "${key_path}.pub"
+
+echo
+echo "Public key:"
+cat "${key_path}.pub"
+
+echo
+echo "To access private Git repositories, register this public key"
+echo "with your Git provider or as a repository deploy key."

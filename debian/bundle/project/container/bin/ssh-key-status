@@ -1,0 +1,51 @@
+#!/bin/bash
+
+set -euo pipefail
+
+SSH_DIR="${HOME}/.ssh"
+
+echo "SSH configuration"
+echo "-----------------"
+echo "User: $(id -un)"
+echo "Home: ${HOME}"
+echo "SSH directory: ${SSH_DIR}"
+
+if [[ ! -d "${SSH_DIR}" ]]; then
+    echo "Status: not initialized"
+    exit 0
+fi
+
+echo "Storage: $(realpath "${SSH_DIR}")"
+
+if [[ -L "${SSH_DIR}" ]]; then
+    echo "Persistence: symbolic link configured"
+else
+    echo "Persistence: local directory"
+fi
+
+echo
+echo "Public identities"
+echo "-----------------"
+
+shopt -s nullglob
+
+public_keys=("${SSH_DIR}"/*.pub)
+
+if (( ${#public_keys[@]} == 0 )); then
+    echo "No SSH identities found."
+else
+    for public_key in "${public_keys[@]}"; do
+        echo "$(basename "${public_key}")"
+        ssh-keygen -lf "${public_key}"
+    done
+fi
+
+echo
+echo "SSH agent"
+echo "---------"
+
+if [[ -n "${SSH_AUTH_SOCK:-}" ]]; then
+    ssh-add -l || true
+else
+    echo "No SSH agent configured."
+fi

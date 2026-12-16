@@ -1,0 +1,19 @@
+#!/bin/bash
+
+set -euo pipefail
+
+key_name="${1:-id_ed25519}"
+
+if [[ ! "${key_name}" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    echo "Invalid SSH key name." >&2
+    exit 1
+fi
+
+key_path="${HOME}/.ssh/${key_name}.pub"
+
+if [[ ! -f "${key_path}" ]]; then
+    echo "SSH public key not found: ${key_path}" >&2
+    exit 1
+fi
+
+cat "${key_path}"

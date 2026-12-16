@@ -1,0 +1,44 @@
+#!/bin/bash
+
+set -euo pipefail
+
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-${runtime_dir}/ssh-agent.sock}"
+
+umask 077
+
+mkdir -p "$(dirname "${SSH_AUTH_SOCK}")"
+
+# ssh-add returns:
+# 0: agent available, identities loaded
+# 1: agent available, no identities or another operation error
+# 2: unable to contact agent
+
+status=0
+ssh-add -l >/dev/null 2>&1 || status=$?
+
+case "${status}" in
+    0|1)
+        echo "SSH agent already available."
+        exit 0
+        ;;
+    2)
+        ;;
+    *)
+        echo "Unexpected SSH agent status: ${status}" >&2
+        exit 1
+        ;;
+esac
+
+if [[ -S "${SSH_AUTH_SOCK}" ]]; then
+    rm -f -- "${SSH_AUTH_SOCK}"
+elif [[ -e "${SSH_AUTH_SOCK}" || -L "${SSH_AUTH_SOCK}" ]]; then
+    echo "Unexpected SSH agent socket path." >&2
+    exit 1
+fi
+
+ssh-agent -a "${SSH_AUTH_SOCK}" >/dev/null
+
+echo "SSH agent started."
+echo "Socket: ${SSH_AUTH_SOCK}"
