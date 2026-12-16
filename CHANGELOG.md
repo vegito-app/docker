@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.58](https://github.com/vegito-app/docker/compare/v0.0.57...v0.0.58) (2026-12-16)
+
+
+### Features
+
+* **docker:** ajouter des scripts pour générer des graphes de cuisson ([2547adb](https://github.com/vegito-app/docker/commit/2547adb6241b1e92933762000fdfb152852cf4bf))
+* **docker:** ajouter des scripts pour générer des graphes de cuisson ([d3ae266](https://github.com/vegito-app/docker/commit/d3ae2664ccd465c7b77d9e1acc83e72634334660))
+* **docker:** ajouter la génération de documentation de version Docker et téléchargement des artefacts ([0b63312](https://github.com/vegito-app/docker/commit/0b63312662db9e1af49dcd73dee3363c3ef96beb))
+* **docker:** mettre à jour le workflow de publication pour inclure la génération de la documentation et le téléchargement des artefacts ([a34440b](https://github.com/vegito-app/docker/commit/a34440b9d77c11ed50669ab405388fdc435cde68))
+
 ### [0.0.57](https://github.com/vegito-app/docker/compare/v0.0.56...v0.0.57) (2026-12-16)
 
 
