@@ -118,16 +118,6 @@ for mode in small large; do
     filename="${group}-${mode}.svg"
     svg="${output_dir}/${filename}"
 
-    # rm -f -- "$svg"
-
-    # if ! "$script_dir/docker-bake-dot" "$mode" "$json" \
-    #     | dot -Tsvg -o "$svg"; then
-
-    #     rm -f -- "$svg"
-    #     warn "Failed to generate $filename"
-    #     continue
-    # fi
-
     if [[ ! -s "$svg" ]]; then
         warn "Empty graph: $filename"
         continue
@@ -142,22 +132,51 @@ for mode in small large; do
 
         object="${VEGITO_RELEASE_BUCKET%/}/${VERSION}/docker-graphs/${filename}"
 
-        if gcloud storage cp \
+        if ! gcloud storage cp \
             --content-type="image/svg+xml" \
             "$svg" "gs://${object}" >&2; then
 
-            printf -- '- [Build dependency graph — %s](https://storage.cloud.google.com/%s)\n' \
-                "$mode" "$object"
-        else
             warn "Failed to upload $filename"
+            continue
+        fi
+
+        public_url="https://storage.googleapis.com/${object}"
+        private_url="https://storage.cloud.google.com/${object}"
+
+        if [[ "${VEGITO_DOCKER_GRAPHS_PUBLIC:-false}" == "true" ]] \
+            && curl --fail --silent --head --max-time 15 \
+                "$public_url" >/dev/null; then
+
+            url="$public_url"
+
+        else
+
+            printf -- '- [Build dependency graph — %s (authenticated access)](%s)\n' \
+                "$mode" "$private_url"
+
+            continue
+
         fi
 
     else
 
-        printf -- '- [Build dependency graph — %s](%s)\n' \
-            "$mode" "$svg"
+        url="$svg"
 
     fi
+
+    case "$mode" in
+
+        small)
+            printf '\n![Build dependency graph — %s](%s)\n\n' \
+                "$group" "$url"
+            ;;
+
+        large)
+            printf '[🔍 View full dependency graph (SVG)](%s)\n\n' \
+                "$url"
+            ;;
+
+    esac
 
 done
 
