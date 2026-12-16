@@ -95,6 +95,9 @@ target "vegito-debian-project-base" {
     oh_my_zsh_version      = OH_MY_ZSH_VERSION
     terraform_version      = TERRAFORM_VERSION
   }
+  contexts = {
+    vegito-app    =  VEGITO_DOCKER_DIR
+  } 
   context    = VEGITO_DOCKER_DEBIAN_PROJECT_DIR
   dockerfile = "Dockerfile"
 }
@@ -114,7 +117,7 @@ target "vegito-debian-project-version-ci" {
   inherits = ["vegito-debian-project-base"]
   contexts = {
     debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_VERSION}"
-    debian        = "target:vegito-debian"
+    debian        = "target:vegito-debian-version-ci"
   }
   tags = [
     VEGITO_DOCKER_DEBIAN_PROJECT_IMAGE_VERSION,

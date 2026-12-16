@@ -13,6 +13,8 @@ include $(VEGITO_DOCKER_DIR)/docker.io/docker.mk
 # Always use helpers from the current source checkout.
 VEGITO_DOCKER_HELPER_INSTALL_DIR := $(VEGITO_DOCKER_DIR)/debian/docker/bin
 
+export PATH := $(VEGITO_DOCKER_DIR)/bin:$(PATH)
+
 export VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= \
 	$(VEGITO_DOCKER_DIR)/buildkitd-arm64.toml
 
@@ -115,16 +117,32 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci):
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-group-tags-list-ci=%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
 
+
+VEGITO_DOCKER_BAKE_RELEASE_MD ?= docker-bake-release-md
+VEGITO_DOCKER_BAKE_GRAPHS_DIR ?= docker-graphs
+
+export VEGITO_DOCKER_BAKE_SMALL_LAYOUT ?= dot
+export VEGITO_DOCKER_BAKE_LARGE_LAYOUT ?= packed
+
 vegito-docker-buildx-tags-list-ci-md:
 	@echo "### 🐳 Docker Release Image Tags (excluding latest):"
-	@set -e; \
+	@echo ""
+	@set -eu; \
+	tmpdir=$$(mktemp -d); \
+	trap 'rm -rf -- "$$tmpdir"' EXIT; \
 	for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
-	  echo "#### Group: '$$group'"; \
-	  json="$$( $(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" )" || exit 1; \
-	  printf '%s\n' "$$json" | jq -r '[.target[] | .tags[]? | select(endswith("latest") | not)] | unique | if length == 0 then "_no versioned tags_" else .[] | "- " + . end'; \
-	  echo ""; \
+		json="$$tmpdir/bake.json"; \
+		$(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" > "$$json"; \
+		VERSION="$(VERSION)" \
+			$(VEGITO_DOCKER_BAKE_RELEASE_MD) \
+				"$$group" \
+				"$$json" \
+				"$(VEGITO_DOCKER_BAKE_GRAPHS_DIR)"; \
 	done
 .PHONY: vegito-docker-buildx-tags-list-ci-md
+
+docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
+.PHONY: docker-tags-md-ci
 
 VEGITO_DOCKER_DEBIAN_DIR ?= $(VEGITO_DOCKER_DIR)/debian
 
@@ -247,4 +265,5 @@ vegito-docker-clean-all:
 	  vegito-docker-buildx-clean \
 	  vegito-docker-buildx-cache-clean
 .PHONY: vegito-docker-clean-all
+ 
  

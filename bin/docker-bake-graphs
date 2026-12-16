@@ -1,0 +1,74 @@
+
+#!/bin/bash
+
+set -euo pipefail
+
+[[ $# == 2 ]] || {
+    echo 'Usage: docker-bake-graphs bake.json output-prefix' >&2
+    exit 2
+}
+
+input="$1"
+prefix="$2"
+
+small_layout="${VEGITO_DOCKER_BAKE_SMALL_LAYOUT:-dot}"
+large_layout="${VEGITO_DOCKER_BAKE_LARGE_LAYOUT:-packed}"
+
+
+render_graph() {
+    local engine="$1"
+    local input="$2"
+    local output="$3"
+
+    case "$engine" in
+
+        dot)
+            dot -Tsvg "$input" -o "$output"
+            ;;
+
+        packed)
+            dot \
+                -Gpack=16 \
+                -Gpackmode=graph \
+                -Tsvg "$input" -o "$output"
+            ;;
+
+        sfdp)
+            dot -Ksfdp \
+                -Goverlap=prism \
+                -Gsplines=polyline \
+                -Gsep=+12 \
+                -Tsvg "$input" -o "$output"
+            ;;
+
+        *)
+            echo "Unknown Graphviz layout: $engine" >&2
+            return 2
+            ;;
+
+    esac
+}
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+mkdir -p "$(dirname "$prefix")"
+
+for cmd in jq dot; do
+    command -v "$cmd" >/dev/null || {
+        echo "Missing command: $cmd" >&2
+        exit 1
+    }
+done
+
+for mode in large small; do
+    "${SCRIPT_DIR}/docker-bake-dot" "$mode" "$input" \
+        > "$prefix-$mode.dot"
+
+    if [[ "$mode" == "small" ]]; then
+        render_graph "$small_layout" "$prefix-$mode.dot" "$prefix-$mode.svg"
+    else
+        render_graph "$large_layout" "$prefix-$mode.dot" "$prefix-$mode.svg"
+    fi
+done
+
+printf 'Bake graphs generated: %s-{large,small}.svg\n' "$prefix" >&2

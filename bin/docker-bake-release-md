@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [[ $# -ne 3 ]]; then
+    echo "Usage: docker-bake-release-md <group> <bake.json> <output-dir>" >&2
+    exit 2
+fi
+
+group="$1"
+json="$2"
+output_dir="$3"
+
+script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+
+if [[ ! "$group" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    echo "Invalid Bake group: $group" >&2
+    exit 2
+fi
+
+warn() {
+    if [[ "${GITHUB_ACTIONS:-false}" == "true" ]]; then
+        printf '::warning::%s\n' "$*" >&2
+    else
+        printf 'Warning: %s\n' "$*" >&2
+    fi
+}
+
+# Markdown header
+printf "#### Group: \`%s\`\n\n" "$group"
+
+
+# Release image tags
+jq -r --arg group "${group}-ci" '
+
+    def expand($plan; $name; $seen):
+        if ($seen | index($name)) != null then
+            error("Cyclic Bake group: " + $name)
+
+        elif ($plan.group[$name].targets | type) == "array" then
+            $plan.group[$name].targets[] as $child
+            | if $child == $name and $plan.target[$name] != null then
+                  $name
+              else
+                  expand($plan; $child; $seen + [$name])
+              end
+
+        elif $plan.target[$name] != null then
+            $name
+
+        else
+            error("Unknown Bake group or target: " + $name)
+        end;
+
+    . as $plan
+
+    | (
+        if $plan.group[$group] != null or
+           $plan.target[$group] != null then
+            $group
+        else
+            "default"
+        end
+    ) as $root
+
+    | [
+        expand($plan; $root; []) as $name
+        | $plan.target[$name]
+        | select(
+            (.output // []) as $out
+            | ($out | length == 0) or
+              ($out | any(
+                  if type == "object" then
+                      .type != "cacheonly"
+                  else
+                      (test("(^|,)type=cacheonly(,|$)") | not)
+                  end
+              ))
+          )
+        | .tags[]?
+        | select(test("(:|-)latest$") | not)
+      ]
+    | unique
+    | if length == 0 then
+          "_no versioned tags_"
+      else
+          .[] | "- `" + . + "`"
+      end
+' "$json"
+
+printf '\n'
+
+# Graph generation is optional and must not break tag collection.
+if ! command -v dot >/dev/null 2>&1; then
+    warn "Graphviz is not installed."
+    exit 0
+fi
+
+if [[ ! -x "$script_dir/docker-bake-dot" ]]; then
+    warn "docker-bake-dot is not installed."
+    exit 0
+fi
+
+if ! mkdir -p "$output_dir"; then
+    warn "Cannot create graph output directory."
+    exit 0
+fi
+
+if ! "$script_dir/docker-bake-graphs" \
+    "$json" "${output_dir}/${group}"; then
+
+    warn "Failed to generate graphs for $group"
+    exit 0
+fi
+
+for mode in small large; do
+
+    filename="${group}-${mode}.svg"
+    svg="${output_dir}/${filename}"
+
+    # rm -f -- "$svg"
+
+    # if ! "$script_dir/docker-bake-dot" "$mode" "$json" \
+    #     | dot -Tsvg -o "$svg"; then
+
+    #     rm -f -- "$svg"
+    #     warn "Failed to generate $filename"
+    #     continue
+    # fi
+
+    if [[ ! -s "$svg" ]]; then
+        warn "Empty graph: $filename"
+        continue
+    fi
+
+    if [[ "${GITHUB_ACTIONS:-false}" == "true" ]]; then
+
+        if [[ -z "${VEGITO_RELEASE_BUCKET:-}" || -z "${VERSION:-}" ]]; then
+            warn "Missing release bucket or version."
+            continue
+        fi
+
+        object="${VEGITO_RELEASE_BUCKET%/}/${VERSION}/docker-graphs/${filename}"
+
+        if gcloud storage cp \
+            --content-type="image/svg+xml" \
+            "$svg" "gs://${object}" >&2; then
+
+            printf -- '- [Build dependency graph — %s](https://storage.cloud.google.com/%s)\n' \
+                "$mode" "$object"
+        else
+            warn "Failed to upload $filename"
+        fi
+
+    else
+
+        printf -- '- [Build dependency graph — %s](%s)\n' \
+            "$mode" "$svg"
+
+    fi
+
+done
+
+printf '\n'
