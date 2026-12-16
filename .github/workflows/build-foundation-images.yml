@@ -198,22 +198,15 @@ jobs:
             echo "::warning::failed to upload docker-tags.md"
           fi
 
-      - name: Download Docker release documentation
-        uses: actions/download-artifact@v4
+      - name: Upload Docker release documentation
+        uses: actions/upload-artifact@v4
         with:
-          name: docker-release-documentation-dev
-          path: release-artifacts
+          name: docker-release-documentation-${{ inputs.environment }}
+          path: vegito-docker-tags.md
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Create GitHub Release ✨
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.version-changelog.outputs.version }}
-          name: Release ${{ needs.version-changelog.outputs.version }}
-          body_path: RELEASE_BODY.md
-          draft: false
-          prerelease: false
-
-      - name: Generate metadata.json and QR code
+      - name: Generate build metadata
         run: |
           set -euo pipefail
 
@@ -222,11 +215,13 @@ jobs:
           BUILD_LOG="https://storage.googleapis.com/${VEGITO_RELEASE_BUCKET}/${VERSION}/images-build.log"
           DOCKER_TAGS="https://storage.googleapis.com/${VEGITO_RELEASE_BUCKET}/${VERSION}/docker-tags.md"
 
-          cat <<EOF > build-metadata.json
-          {
-            "buildImagesLog": "${BUILD_LOG}",
-            "dockerTags": "${DOCKER_TAGS}"
-          }
-          EOF
+          jq -n \
+            --arg buildImagesLog "$BUILD_LOG" \
+            --arg dockerTags "$DOCKER_TAGS" \
+            '{
+              buildImagesLog: $buildImagesLog,
+              dockerTags: $dockerTags
+            }' > build-metadata.json
 
-          gcloud storage cp build-metadata.json ${BASE}/build-metadata.json
+          gcloud storage cp build-metadata.json \
+            "${BASE}/build-metadata.json"

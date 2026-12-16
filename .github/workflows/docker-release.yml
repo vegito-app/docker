@@ -42,6 +42,7 @@ jobs:
     needs:
       - version-changelog
       - build-images
+
     runs-on: self-hosted
     name: Finalize Release ✨
     environment: prod
@@ -53,11 +54,40 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout release commit 🏷
+        env:
+          COMMIT_SHA: ${{ needs.version-changelog.outputs.commit_sha }}
         run: |
+          set -euo pipefail
+
           git config --global user.name "GitHub Action"
           git config --global user.email "build-and-push-images-action@github.com"
+
           git fetch --tags
-          git checkout ${{ needs.version-changelog.outputs.commit_sha }}
+          git checkout "$COMMIT_SHA"
+
+      - name: Download Docker release documentation
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-release-documentation-dev
+          path: release-artifacts
+
+      - name: Generate release body
+        env:
+          CHANGELOG: ${{ needs.version-changelog.outputs.changelog }}
+        run: |
+          set -euo pipefail
+
+          {
+            printf '%s\n\n' "$CHANGELOG"
+            printf '%s\n\n' '---'
+
+            cat release-artifacts/vegito-docker-tags.md
+
+            printf '\n'
+          } > RELEASE_BODY.md
+
+          echo "🚀 Release body generated"
+          cat RELEASE_BODY.md
 
       - name: Push commit to branch
         run: |
@@ -68,7 +98,6 @@ jobs:
         with:
           tag_name: ${{ needs.version-changelog.outputs.version }}
           name: Release ${{ needs.version-changelog.outputs.version }}
-          body: |
-            ${{ needs.version-changelog.outputs.changelog }}
+          body_path: RELEASE_BODY.md
           draft: false
           prerelease: false
