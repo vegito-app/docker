@@ -155,7 +155,6 @@ COPY container/install-40_ssh.sh /usr/local/bin/project-container-install-40_ssh
 COPY container/start.sh /usr/local/bin/project-container-start.sh
 
 COPY --chmod=0755 container/bin/ /usr/local/bin/
-COPY --from=vegito-app --chmod=0755 bin/ /usr/local/bin/
 
 COPY --from=go-build /go/bin/proxy /usr/local/bin/localproxy
 

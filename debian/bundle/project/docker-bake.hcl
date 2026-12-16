@@ -95,9 +95,6 @@ target "vegito-debian-project-base" {
     oh_my_zsh_version      = OH_MY_ZSH_VERSION
     terraform_version      = TERRAFORM_VERSION
   }
-  contexts = {
-    vegito-app    =  VEGITO_DOCKER_DIR
-  } 
   context    = VEGITO_DOCKER_DEBIAN_PROJECT_DIR
   dockerfile = "Dockerfile"
 }
