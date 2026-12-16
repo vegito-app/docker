@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.57](https://github.com/vegito-app/docker/compare/v0.0.56...v0.0.57) (2026-12-16)
+
+
+### Features
+
+* **docker:** ajouter des scripts pour la gestion des clés SSH et de l'agent SSH ([da2e065](https://github.com/vegito-app/docker/commit/da2e065de9b015133ba21728fc2ae267e020996f))
+* **docker:** ajouter un script pour la persistance de la configuration SSH ([93cddf3](https://github.com/vegito-app/docker/commit/93cddf36e67e6a193c5f1d6cc0b1589513e614f6))
+
 ### [0.0.56](https://github.com/vegito-app/docker/compare/v0.0.55...v0.0.56) (2026-12-15)
 
 
