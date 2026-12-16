@@ -150,6 +150,7 @@ COPY container/entrypoint.sh /usr/local/bin/project-container-entrypoint.sh
 COPY container/install.sh /usr/local/bin/project-container-install.sh
 COPY container/install-20_gcloud.sh /usr/local/bin/project-container-install-20_gcloud.sh
 COPY container/install-30_vault.sh /usr/local/bin/project-container-install-30_vault.sh
+COPY container/install-40_ssh.sh /usr/local/bin/project-container-install-40_ssh.sh
 COPY container/start.sh /usr/local/bin/project-container-start.sh
 
 COPY --chmod=0755 container/bin/ /usr/local/bin/

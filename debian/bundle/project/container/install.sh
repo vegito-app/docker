@@ -144,3 +144,5 @@ export GOOGLE_APPLICATION_CREDENTIALS="\${GOOGLE_APPLICATION_CREDENTIALS:-${GCLO
 EOF
 
 project-container-install-30_vault.sh
+
+project-container-install-40_ssh.sh
