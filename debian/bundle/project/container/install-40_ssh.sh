@@ -36,9 +36,13 @@ if [[ ! -L "${SSH_DIR}" && -e "${SSH_DIR}" ]]; then
 
 fi
 
-# Refuse to replace an unexpected symbolic link.
-if [[ -L "${SSH_DIR}" ]]; then
+# Do not replace an existing bind mount.
+if [[ "${SSH_DIR}" -ef "${SSH_PERSISTENT_DIR}" ]]; then
 
+    echo "🔑 SSH persistent directory already mounted."
+
+else
+    # Refuse to replace an unexpected symbolic link.
     if [[ "$(readlink -f "${SSH_DIR}")" != "${SSH_PERSISTENT_DIR}" ]]; then
 
         echo "Existing SSH symbolic link points elsewhere." >&2
@@ -46,9 +50,9 @@ if [[ -L "${SSH_DIR}" ]]; then
 
     fi
 
+    ln -sfnT "${SSH_PERSISTENT_DIR}" "${SSH_DIR}"
 fi
 
-ln -sfnT "${SSH_PERSISTENT_DIR}" "${SSH_DIR}"
 
 echo "🔑 SSH configuration persistence enabled"
 echo "   ${SSH_DIR} -> ${SSH_PERSISTENT_DIR}"
