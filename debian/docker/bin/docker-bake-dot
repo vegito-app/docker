@@ -3,13 +3,25 @@ set -euo pipefail
 mode=${1:-}
 [[ "$mode" == large || "$mode" == small ]] && [[ $# == 2 ]] || { echo 'Usage: docker-bake-dot {large|small} bake.json' >&2; exit 2; }
 jq -er --arg mode "$mode" '
- def norm: sub("-(version|latest)-ci$"; "");
+ def norm: if startswith("image:") then . else sub("-(version|latest)-ci$"; "") end;
+ # Only adapt the graph view. External images are shared, untagged leaves.
+ def external: strings | select(startswith("docker-image://"));
+ def image_id: "image:" + ltrimstr("docker-image://");
+ def with_images:
+   ([.target[].contexts[]? | external] | unique) as $images
+   | .target |= map_values(
+       if any(.contexts[]?; external) then
+         .contexts |= map_values(if (external // false) then "target:" + image_id else . end)
+       else . end)
+   | reduce $images[] as $ref (.;
+       .target[($ref | image_id)] = {context: ($ref | split("/") | last)});
  def short: if test("^vegito-trixie-debian(-(version|latest)-ci)?$") then ltrimstr("vegito-trixie-") else ltrimstr("vegito-trixie-debian-") end;
  def deps: (.contexts // {}) | to_entries | map(select(.value|startswith("target:")) | {key, value:(.value|ltrimstr("target:")|norm)}) | sort_by(.key);
- .target as $t | if ($t|type) != "object" or ($t|length)==0 then error("No Bake targets") else . end |
+ if (.target|type) != "object" or (.target|length)==0 then error("No Bake targets") else . end |
+ with_images | .target as $t |
  ($t|to_entries|group_by(.key|norm)|map(select((map(.value|[.context,.dockerfile,deps])|unique|length)>1)|.[0].key|norm)) as $different |
  def id: . as $k | if $mode=="large" or ($different|index($k|norm))!=null then $k else ($k|norm) end;
  "digraph dockersphere {", "  rankdir=BT;", "  ranksep=0.35;", "  nodesep=0.25;", "  splines=polyline;", "  node [shape=box,style=\"rounded,filled\",fontname=\"Helvetica\",fontsize=11,fontcolor=\"#172033\"];",
- ($t|to_entries|group_by(.key|id)[] | . as $g | ($g[0].key|id) as $id | ($g[0].value.context // "unknown" | split("/") | last) as $layer | (if $mode=="large" then ($id|short) else $layer end) as $node_label | (if ($id|contains("desktop-x")) then "#dbeafe" else "#f1f5f9" end) as $color | "  \($id|@json) [label=\($node_label|@json),tooltip=\($g|map(.key)|join("\n")|@json),fillcolor=\($color|@json)];"),
+ ($t|to_entries|group_by(.key|id)[] | . as $g | ($g[0].key|id) as $id | ($g[0].value.context // "unknown" | split("/") | last) as $layer | (if $mode=="large" then ($id|short) elif $layer == "." or $layer == "unknown" or any($g[].value.contexts[]?; startswith("target:image:")) then ($id|short) else $layer end) as $node_label | (if ($id|contains("desktop-x")) then "#dbeafe" else "#f1f5f9" end) as $color | "  \($id|@json) [label=\($node_label|@json),tooltip=\($g|map(.key)|join("\n")|@json),fillcolor=\($color|@json)];"),
  ([$t|to_entries[]|(.key|id) as $child|(.value.contexts // {})|to_entries[]|select(.value|startswith("target:"))|(.value|ltrimstr("target:")|id) as $parent|"  \($parent|@json) -> \($child|@json);"]|unique[]), "}"
 ' "$2"
