@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.59](https://github.com/vegito-app/docker/compare/v0.0.58...v0.0.59) (2026-12-18)
+
+
+### Features
+
+* **docker:** ajouter des scripts pour la génération de graphes et la publication de versions ([bae4e97](https://github.com/vegito-app/docker/commit/bae4e97a0f0e79d9c36241a4dbfd8b8972f0fd39))
+* **docker:** améliorer la gestion des liens symboliques pour le répertoire SSH persistant ([5cb2b28](https://github.com/vegito-app/docker/commit/5cb2b28a9edda766c7d3e53791869102b9dfffc2))
+
+
+### Bug Fixes
+
+* **release:** render external Bake image contexts in docker-bake-dot ([da62af4](https://github.com/vegito-app/docker/commit/da62af4370b6229fad6593d07a2c6dfa8be17a4c))
+
 ### [0.0.58](https://github.com/vegito-app/docker/compare/v0.0.57...v0.0.58) (2026-12-16)
 
 
