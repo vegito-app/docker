@@ -140,7 +140,6 @@ group "runners-ci" {
 # Target group related to project github.com/vegito-app/local specific usage.
 group "vegito-local-ci" {
   targets = [
-    "vegito-dockerhub-rust-alpine-ci",
     "vegito-trixie-debian-ci",
     "vegito-trixie-debian-desktop-x-ci",
     "vegito-trixie-debian-dockerd-ci",
