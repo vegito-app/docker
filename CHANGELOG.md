@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.60](https://github.com/vegito-app/docker/compare/v0.0.59...v0.0.60) (2026-12-19)
+
+
+### Bug Fixes
+
+* **build:** corriger la logique d'activation des builders ARM et des graphiques Docker publics ([5737b10](https://github.com/vegito-app/docker/commit/5737b102ea6673a0e74e694ba4ee84e61e6eb404))
+* **ci:** supprimer une cible obsolète dans le groupe vegito-local-ci ([3713214](https://github.com/vegito-app/docker/commit/3713214cf569ff95da2d6e15d63c27b8028e0c10))
+* **docker:** mettre à jour la version d'ollama à 0.40.24 ([9a2a836](https://github.com/vegito-app/docker/commit/9a2a8362eb09db1fe9db2a715bfc096dad0a2afd))
+* **ssh:** corriger la gestion des répertoires SSH persistants et simplifier la logique de migration ([2626a0f](https://github.com/vegito-app/docker/commit/2626a0fb18e35650b48c8bd68ba26499470b8b33))
+
 ### [0.0.59](https://github.com/vegito-app/docker/compare/v0.0.58...v0.0.59) (2026-12-18)
 
 
