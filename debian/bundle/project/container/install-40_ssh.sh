@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -euo pipefail
+set -exuo pipefail
 
 local_container_cache="${CONTAINER_CACHE:-${LOCAL_WORKSPACE:-${PWD}}/.containers/project}"
 
@@ -17,22 +17,17 @@ SSH_PERSISTENT_DIR="$(realpath "${SSH_PERSISTENT_DIR}")"
 chmod 700 "${SSH_PERSISTENT_DIR}"
 
 # Handle an existing SSH directory.
-if [[ ! -L "${SSH_DIR}" && -e "${SSH_DIR}" ]]; then
+if [[ "${SSH_DIR}" -ef "${SSH_PERSISTENT_DIR}" ]]; then
 
-    if [[ -d "${SSH_DIR}" ]] &&
-       rmdir "${SSH_DIR}" 2>/dev/null; then
+    echo "🔑 SSH persistent directory already mounted."
 
-        echo "Empty SSH directory removed."
+else
 
-    else
+    # Existing directory migration checks.
+    # Existing symbolic link checks.
+    # Symbolic link creation.
 
-        echo "Existing SSH configuration requires migration." >&2
-        echo "Source: ${SSH_DIR}" >&2
-        echo "Destination: ${SSH_PERSISTENT_DIR}" >&2
-
-        exit 1
-
-    fi
+    ln -sfnT "${SSH_PERSISTENT_DIR}" "${SSH_DIR}"
 
 fi
 
