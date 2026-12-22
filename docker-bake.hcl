@@ -141,6 +141,7 @@ group "runners-ci" {
 group "vegito-local-ci" {
   targets = [
     "vegito-trixie-debian-ci",
+    "vegito-trixie-debian-java-ci",
     "vegito-trixie-debian-desktop-x-ci",
     "vegito-trixie-debian-dockerd-ci",
     "vegito-trixie-debian-flutter-desktop-x-ci",
@@ -184,7 +185,6 @@ group "vegito-app-1-ci" {
   targets = [
     // Used by 
     // - vegito-app/caddy
-    // - vegito-app/local/firebase-emulators
     // - vegito-app/local/vault-dev
     "vegito-trixie-debian-ci",
 

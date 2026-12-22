@@ -33,6 +33,8 @@ VEGITO_DOCKER_BUILDX_BAKE ?= \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/trixie.docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/docker/dockerd/docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/docker/dockerd/trixie.docker-bake.hcl \
+	-f $(VEGITO_DOCKER_DEBIAN_DIR)/java/docker-bake.hcl \
+	-f $(VEGITO_DOCKER_DEBIAN_DIR)/java/trixie.docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/vault/docker-bake.hcl \
 	-f $(VEGITO_DOCKER_DEBIAN_DIR)/vault/trixie.docker-bake.hcl \
 	$(VEGITO_DOCKER_DEBIAN_BUNDLE_BUILDX_BAKE_TARGETS:%=-f $(VEGITO_DOCKER_DEBIAN_DIR)/bundle/%/docker-bake.hcl) \
@@ -218,6 +220,7 @@ VEGITO_DOCKER_DEBIAN_BUILDX_BAKE_TARGETS ?= \
   $(VEGITO_DOCKER_DEBIAN_BUNDLE_PROJECT_BUILDX_BAKE_TARGETS:%=debian-project-%)
 
 VEGITO_DOCKER_TRIXIE_DEBIAN_BUILDX_BAKE_TARGETS ?= \
+  trixie-debian-java \
   $(VEGITO_DOCKER_DEBIAN_BUILDX_BAKE_TARGETS:%=trixie-%)
 
 VEGITO_DOCKER_IO_HUB_BUILDX_BAKE_TARGETS ?= \
@@ -227,6 +230,7 @@ VEGITO_DOCKER_IO_HUB_BUILDX_BAKE_TARGETS ?= \
   golang-debian \
   debian-trixie-golang \
   dind-rootless \
+  temurin \
   rust-alpine
 
 VEGITO_DOCKER_BUILDX_BAKE_TARGETS = \

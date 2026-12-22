@@ -6,6 +6,7 @@
 VEGITO_LOCAL_RELEASE_DEFAULT_TARGETS ?= \
   dockerhub-rust-alpine \
   trixie-debian \
+  trixie-debian-java \
   trixie-debian-desktop-x \
   trixie-debian-dockerd \
   trixie-debian-flutter-desktop-x \

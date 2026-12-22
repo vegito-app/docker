@@ -19,6 +19,7 @@ group "dockerhub" {
     "vegito-dockerhub-debian-trixie",
     "vegito-dockerhub-debian-trixie-golang",
     "vegito-dockerhub-dind-rootless",
+    "vegito-dockerhub-temurin",
     "vegito-dockerhub-golang-alpine",
     "vegito-dockerhub-rust-alpine",
   ]
@@ -31,6 +32,7 @@ group "dockerhub-ci" {
     "vegito-dockerhub-debian-trixie-ci",
     "vegito-dockerhub-debian-trixie-golang-ci",
     "vegito-dockerhub-dind-rootless-ci",
+    "vegito-dockerhub-temurin-ci",
     "vegito-dockerhub-golang-alpine-ci",
     "vegito-dockerhub-rust-alpine-ci",
   ]
