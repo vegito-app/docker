@@ -138,6 +138,23 @@ group "runners-ci" {
 }
 
 # Target group related to project github.com/vegito-app/local specific usage.
+group "vegito-local" {
+  targets = [
+    "vegito-trixie-debian",
+    "vegito-trixie-debian-java",
+    "vegito-trixie-debian-desktop-x",
+    "vegito-trixie-debian-dockerd",
+    "vegito-trixie-debian-flutter-desktop-x",
+    "vegito-trixie-debian-project",
+    "vegito-trixie-debian-project-docker",
+    "vegito-trixie-debian-vault-project-golang-docker",
+    "vegito-trixie-debian-project-docker-terraform",
+    "vegito-trixie-debian-project-terraform-golang-docker",
+    "vegito-trixie-debian-project-golang-docker",
+    "vegito-trixie-debian-robotframework",
+  ]
+}
+
 group "vegito-local-ci" {
   targets = [
     "vegito-trixie-debian-ci",
