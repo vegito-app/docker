@@ -3,7 +3,7 @@ variable "VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_LATEST" {
 }
 
 variable "VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_VERSION" {
-  default = VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_LATEST
+  default = "${VEGITO_DOCKER_HUB_IMAGE_BASE}/golang-debian:${VERSION}"
 }
 
 target "vegito-dockerhub-golang-debian-base" {

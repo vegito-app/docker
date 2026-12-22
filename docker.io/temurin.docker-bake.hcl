@@ -1,15 +1,44 @@
-variable "VEGITO_DOCKER_HUB_TEMURIN_IMAGE" {
-  default = "${VEGITO_DOCKER_HUB_IMAGE_BASE}/temurin:25-jdk-noble"
+variable "VEGITO_DOCKER_TEMURIN_IMAGE_LATEST" {
+  default = "${VEGITO_DOCKER_HUB_IMAGE_BASE}/temurin:latest"
+}
+
+variable "VEGITO_DOCKER_TEMURIN_IMAGE_VERSION" {
+  default = "${VEGITO_DOCKER_HUB_IMAGE_BASE}/temurin:${VERSION}"
+}
+
+target "vegito-dockerhub-temurin-base" {
+  context    = VEGITO_DOCKER_IO_HUB_DIR
+  dockerfile = "temurin.Dockerfile"
+}
+
+group "vegito-dockerhub-temurin-ci" {
+  targets = [
+    "vegito-dockerhub-temurin-version-ci",
+    "vegito-dockerhub-temurin-latest-ci",
+  ]
+}
+
+target "vegito-dockerhub-temurin-version-ci" {
+
+  tags = [
+    VEGITO_DOCKER_TEMURIN_IMAGE_VERSION,
+  ]
+  inherits  = ["vegito-dockerhub-temurin-base"]
+  platforms = platforms
+}
+
+target "vegito-dockerhub-temurin-latest-ci" {
+  tags = [
+    VEGITO_DOCKER_TEMURIN_IMAGE_LATEST,
+  ]
+  inherits  = ["vegito-dockerhub-temurin-base"]
+  platforms = platforms
 }
 
 target "vegito-dockerhub-temurin" {
-  context    = VEGITO_DOCKER_IO_HUB_DIR
-  dockerfile = "temurin.Dockerfile"
-  tags       = [VEGITO_DOCKER_HUB_TEMURIN_IMAGE]
-}
-
-# Explicit multi-platform mirror refresh, independent of application releases.
-target "vegito-dockerhub-temurin-ci" {
-  inherits  = ["vegito-dockerhub-temurin"]
-  platforms = platforms
+  tags = [
+    VEGITO_DOCKER_TEMURIN_IMAGE_VERSION,
+    VEGITO_DOCKER_TEMURIN_IMAGE_LATEST,
+  ]
+  inherits = ["vegito-dockerhub-temurin-base"]
 }

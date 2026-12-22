@@ -4,7 +4,7 @@ variable "VEGITO_DOCKER_HUB_DIND_ROOTLESS_IMAGE_LATEST" {
 }
 
 variable "VEGITO_DOCKER_HUB_DIND_ROOTLESS_IMAGE_VERSION" {
-  default = VEGITO_DOCKER_HUB_DIND_ROOTLESS_IMAGE_LATEST
+  default = "${VEGITO_DOCKER_HUB_IMAGE_BASE}/docker-dind-rootless:${VERSION}"
 }
 
 group "vegito-dockerhub-dind-rootless-ci" {
