@@ -73,6 +73,7 @@ mkdir -p ~/.bashrc.d
 cat <<'EOF' > ~/.bashrc.d/40-ai.sh
 # Environment Variables
 
+export OLLAMA_HOST=${OLLAMA_HOST:-"http://ai-nestor:11434"}
 export OLLAMA_MODELS=${AI_WORKSPACES}/ollama/models
 export HF_HOME=${AI_WORKSPACES}/huggingface
 export TORCH_HOME=${AI_WORKSPACES}/torch
