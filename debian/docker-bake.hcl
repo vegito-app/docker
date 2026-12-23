@@ -81,7 +81,7 @@ target "vegito-debian-version-ci" {
       VEGITO_DOCKER_DEBIAN_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ
     ] : [],
     [
-      VEGITO_DOCKER_DEBIAN_IMAGE_LATEST
+      VEGITO_DOCKER_DEBIAN_IMAGE_VERSION
     ]
   )
   cache-to = concat(

@@ -112,6 +112,7 @@ target "vegito-trixie-debian" {
     debian = "docker-image://${VEGITO_DOCKER_HUB_TRIXIE_DEBIAN_IMAGE_LATEST}"
   }
   tags = [
+    VEGITO_DOCKER_TRIXIE_DEBIAN_IMAGE_VERSION,
     VEGITO_DOCKER_TRIXIE_DEBIAN_IMAGE_LATEST,
   ]
   cache-from = concat(
