@@ -1,0 +1,21 @@
+#!/bin/sh
+# Use Wayland only when its display socket exists; DISPLAY alone is not
+# enough to distinguish X11 from XWayland.
+wayland_socket=
+case "${WAYLAND_DISPLAY:-}" in
+    /*) wayland_socket=$WAYLAND_DISPLAY ;;
+    ?*) if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+            wayland_socket=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY
+        fi ;;
+esac
+
+if [ -n "$wayland_socket" ] && [ -S "$wayland_socket" ] &&
+    command -v wl-copy >/dev/null 2>&1; then
+    exec wl-copy "$@"
+fi
+if [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
+    exec xclip -selection clipboard -in "$@"
+fi
+
+echo "No graphical clipboard available" >&2
+exit 1

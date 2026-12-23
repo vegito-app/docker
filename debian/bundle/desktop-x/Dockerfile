@@ -33,7 +33,11 @@ RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-
     xinit \
     xorg \
     xvfb \
-    xwayland
+    xwayland \
+    xdotool \
+    wmctrl \
+    xclip \
+    wl-clipboard
 
 # File manager for Openbox desktop
 RUN --mount=type=cache,id=vegito-debian-${debian_version}-${TARGETPLATFORM}-apt-cache,target=/var/cache/apt,sharing=locked \
@@ -162,6 +166,9 @@ RUN mkdir -p ${XDG_RUNTIME_DIR} && \
 
 # Make /bin/sh point to bash (and not dash)
 RUN ln -sfn /usr/bin/bash /bin/sh
+
+# Clipboard commands (also available in non-interactive shells).
+COPY --chmod=755 bin/ /usr/local/bin/
 
 # 👤 Switch to non-root user
 USER ${non_root_user}
