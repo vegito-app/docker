@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.61](https://github.com/vegito-app/docker/compare/v0.0.60...v0.0.61) (2026-12-23)
+
+
+### Features
+
+* **container-install:** set default OLLAMA_HOST environment variable ([03ab4fa](https://github.com/vegito-app/docker/commit/03ab4faf1e6fa0c4d867bc9aad9a2cc036438a72))
+* **docker-bake:** mettre à jour les variables d'image pour les cibles Golang, DIND rootless et Temurin ([5f1086e](https://github.com/vegito-app/docker/commit/5f1086ec2858284b1db5d6fa96a5fdcec05a95a8))
+* **java:** mirror Temurin 25 and build private Trixie Java images for vegito-local ([e63e21b](https://github.com/vegito-app/docker/commit/e63e21bdbf80d3774847c637e90f49df317c8e38))
+
+
+### Bug Fixes
+
+* **desktop-x:** install standalone clipboard commands ([8af58ce](https://github.com/vegito-app/docker/commit/8af58cefddea4b74e4cc9235345f3ee125c61920))
+* **docker-bake:** update cache tags to use VEGITO_DOCKER_DEBIAN_IMAGE_VERSION ([25b6f91](https://github.com/vegito-app/docker/commit/25b6f91c60d5d26e056e40d199b0208572140d31))
+
 ### [0.0.60](https://github.com/vegito-app/docker/compare/v0.0.59...v0.0.60) (2026-12-19)
 
 
