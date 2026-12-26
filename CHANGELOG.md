@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.63](https://github.com/vegito-app/docker/compare/v0.0.62...v0.0.63) (2026-12-26)
+
+
+### Features
+
+* **release:** add Node.js Docker target to release configurations ([3fdf9fc](https://github.com/vegito-app/docker/commit/3fdf9fc855a4fc0de861c84aa9071f48fbccb5b1))
+
+
+### Bug Fixes
+
+* **bake:** compose Node.js project Docker targets from project-docker graph ([842eeb4](https://github.com/vegito-app/docker/commit/842eeb4112a7720007701fa591886d9f65dedb95))
+* **bake:** supply named Go builder context for Bookworm Node.js latest ([966cdfa](https://github.com/vegito-app/docker/commit/966cdfa740330f81fc9caead0b039d8bc4a7a96d))
+* **bake:** use project distribution as base for Bookworm Node.js targets ([3f039ce](https://github.com/vegito-app/docker/commit/3f039ce53e1f2139018db0c79ed20ac797b3a131))
+
 ### [0.0.62](https://github.com/vegito-app/docker/compare/v0.0.61...v0.0.62) (2026-12-26)
 
 
