@@ -185,6 +185,7 @@ group "vegito-docker-ssh-bridge-ci" {
   targets = [
     "vegito-trixie-debian-golang-ci",
     "vegito-trixie-debian-project-golang-docker-ci",
+    "vegito-trixie-debian-project-nodejs-docker-ci",
   ]
 }
 
