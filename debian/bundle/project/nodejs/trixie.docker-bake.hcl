@@ -325,11 +325,9 @@ group "vegito-trixie-debian-project-nodejs-docker-ci" {
 }
 
 target "vegito-trixie-debian-project-nodejs-docker-version-ci" {
-  inherits = ["vegito-trixie-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-trixie-debian-golang-docker-version-ci"
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_VERSION}"
-  }
+  # Reuse the project Docker distribution, which already installs Node.js.
+  # Inherit named contexts including debian-golang for the go-build stage.
+  inherits = ["vegito-trixie-debian-project-docker-version-ci"]
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_NODEJS_DOCKER_IMAGE_VERSION,
   ]
@@ -353,11 +351,9 @@ target "vegito-trixie-debian-project-nodejs-docker-version-ci" {
 }
 
 target "vegito-trixie-debian-project-nodejs-docker-latest-ci" {
-  inherits = ["vegito-trixie-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-trixie-debian-golang-docker-latest-ci"
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_LATEST}"
-  }
+  # Reuse the project Docker distribution, which already installs Node.js.
+  # Inherit named contexts including debian-golang for the go-build stage.
+  inherits = ["vegito-trixie-debian-project-docker-latest-ci"]
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_NODEJS_DOCKER_IMAGE_LATEST,
   ]
@@ -388,11 +384,9 @@ target "vegito-trixie-debian-project-nodejs-docker-latest-ci" {
 
 target "vegito-trixie-debian-project-nodejs-docker" {
 
-  inherits = ["vegito-trixie-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-trixie-debian-golang-docker-version-ci"
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_TRIXIE_IMAGE_VERSION}"
-  }
+  # Reuse the project Docker distribution, which already installs Node.js.
+  # Inherit named contexts including debian-golang for the go-build stage.
+  inherits = ["vegito-trixie-debian-project-docker"]
   tags = [
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_NODEJS_DOCKER_IMAGE_LATEST,
     VEGITO_DOCKER_TRIXIE_DEBIAN_PROJECT_NODEJS_DOCKER_IMAGE_VERSION,
