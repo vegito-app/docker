@@ -12,6 +12,7 @@ VEGITO_LOCAL_RELEASE_DEFAULT_TARGETS ?= \
   trixie-debian-flutter-desktop-x \
   trixie-debian-project-docker-terraform \
   trixie-debian-project-golang-docker \
+  trixie-debian-project-nodejs-docker \
   trixie-debian-robotframework
 
 # This is used in CI to rebuild a subset. 

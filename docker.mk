@@ -170,6 +170,7 @@ VEGITO_DOCKER_DEBIAN_BUNDLE_PROJECT_BUILDX_BAKE_TARGETS ?= \
   docker \
   kubernetes \
   golang \
+  nodejs \
   obs \
   terraform \
   vscode

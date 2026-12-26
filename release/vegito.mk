@@ -15,6 +15,7 @@ VEGITO_APP_RELEASE_DEFAULT_TARGETS ?= \
   trixie-debian-project-docker-terraform \
   trixie-debian-project-docker \
   trixie-debian-project-golang-docker \
+  trixie-debian-project-nodejs-docker \
   trixie-debian-project-golang-docker-desktop-x
 
 # This is used in CI to rebuild a subset. 
