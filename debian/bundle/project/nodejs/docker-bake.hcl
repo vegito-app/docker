@@ -47,11 +47,8 @@ group "vegito-debian-project-nodejs-ci" {
 }
 
 target "vegito-debian-project-nodejs-version-ci" {
-  inherits = ["vegito-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-debian-golang-version-ci"
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_VERSION}"
-  }
+  # Project already contains Node.js; inherit its correct Debian and Go contexts.
+  inherits = ["vegito-debian-project-version-ci"]
   tags = [
     VEGITO_DOCKER_DEBIAN_PROJECT_NODEJS_IMAGE_VERSION,
   ]
@@ -75,11 +72,8 @@ target "vegito-debian-project-nodejs-version-ci" {
 }
 
 target "vegito-debian-project-nodejs-latest-ci" {
-  inherits = ["vegito-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-debian-golang-latest-ci"
-    debian-golang = "docker-image://${VEGITO_DOCKER_HUB_GOLANG_DEBIAN_IMAGE_LATEST}"
-  }
+  # Project already contains Node.js; inherit its correct Debian and Go contexts.
+  inherits = ["vegito-debian-project-latest-ci"]
   tags = [
     VEGITO_DOCKER_DEBIAN_PROJECT_NODEJS_IMAGE_LATEST,
   ]
@@ -110,10 +104,8 @@ target "vegito-debian-project-nodejs-latest-ci" {
 
 target "vegito-debian-project-nodejs" {
 
-  inherits = ["vegito-debian-project-base"]
-  contexts = {
-    debian = "target:vegito-debian-golang-ai-dockerd-version-ci"
-  }
+  # Project already contains Node.js; inherit its correct Debian and Go contexts.
+  inherits = ["vegito-debian-project"]
   tags = [
     VEGITO_DOCKER_DEBIAN_PROJECT_NODEJS_IMAGE_LATEST,
     VEGITO_DOCKER_DEBIAN_PROJECT_NODEJS_IMAGE_VERSION,
