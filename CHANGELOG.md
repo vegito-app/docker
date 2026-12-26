@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.62](https://github.com/vegito-app/docker/compare/v0.0.61...v0.0.62) (2026-12-26)
+
+
+### Bug Fixes
+
+* **container-install:** update script permissions to make it executable ([2f1f5f1](https://github.com/vegito-app/docker/commit/2f1f5f1b60c16a7b5b523fa0430d2fa3006233fb))
+* **project:** migrate pre-existing SSH directory safely before linking persistence ([910e97c](https://github.com/vegito-app/docker/commit/910e97c97f793ab8390e95d82d30733c03913040))
+
 ### [0.0.61](https://github.com/vegito-app/docker/compare/v0.0.60...v0.0.61) (2026-12-23)
 
 
