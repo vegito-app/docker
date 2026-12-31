@@ -1,0 +1,40 @@
+#!/bin/bash -p
+set +x
+set -euo pipefail
+
+# One reviewed KV record and field per profile. No caller-supplied paths.
+if (( $# < 3 )) || [[ $2 != -- || -z $3 ]]; then
+    echo 'Usage: vault-exec PROFILE -- PROGRAM [ARG ...]' >&2
+    exit 64
+fi
+case $1 in
+    avalanche-build)
+        record=workspaces/avalanche/shared/build
+        field=token
+        destination=AVALANCHE_BUILD_TOKEN
+        ;;
+    *)
+        echo 'vault-exec: unknown profile' >&2
+        exit 64
+        ;;
+esac
+shift 2
+
+unset VAULT_LOG_LEVEL VAULT_LOG_FORMAT VAULT_CLI_SHOW_CURL VAULT_CLI_SHOW_POLICY
+unset "$destination"
+if ! { value="$(
+    vault kv get -format=json -mount=secret "$record" |
+        jq -ers --arg field "$field" '
+            select(length == 1) | .[0].data.data[$field] |
+            select(type == "string" and length > 0) |
+            select(explode | all(. != 0 and . != 10 and . != 13))
+        '
+)"; } 2>/dev/null; then
+    echo 'vault-exec: cannot load profile' >&2
+    exit 1
+fi
+
+unset VAULT_TOKEN VAULT_SECRET_ID VAULT_ROLE_ID
+export "$destination=$value"
+unset value
+exec -- "$@"
